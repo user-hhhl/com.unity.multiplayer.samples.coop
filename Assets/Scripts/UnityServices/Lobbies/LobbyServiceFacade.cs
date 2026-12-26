@@ -265,7 +265,7 @@ namespace Unity.BossRoom.UnityServices.Lobbies
                         }
                     }
 
-                    m_UnityServiceErrorMessagePub.Publish(new UnityServiceErrorMessage("Host left the lobby", "Disconnecting.", UnityServiceErrorMessage.Service.Lobby));
+                    m_UnityServiceErrorMessagePub.Publish(new UnityServiceErrorMessage("主机已离开大厅", "正在断开连接。", UnityServiceErrorMessage.Service.Lobby));
                     EndTracking();
                     // no need to disconnect Netcode, it should already be handled by Netcode's callback to disconnect
                 }
@@ -544,7 +544,7 @@ namespace Unity.BossRoom.UnityServices.Lobbies
         void PublishError(LobbyServiceException e)
         {
             var reason = e.InnerException == null ? e.Message : $"{e.Message} ({e.InnerException.Message})"; // Lobby error type, then HTTP error type.
-            m_UnityServiceErrorMessagePub.Publish(new UnityServiceErrorMessage("Lobby Error", reason, UnityServiceErrorMessage.Service.Lobby, e));
+            m_UnityServiceErrorMessagePub.Publish(new UnityServiceErrorMessage("大厅错误", reason, UnityServiceErrorMessage.Service.Lobby, e));
         }
     }
 }

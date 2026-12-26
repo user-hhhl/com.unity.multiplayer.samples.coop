@@ -86,9 +86,9 @@ namespace Unity.BossRoom.Utils
             Assert.IsNotNull(Editor.NetworkOverlay.Instance,
                 "No NetworkOverlay object part of scene. Add NetworkOverlay prefab to bootstrap scene!");
 
-            string hostType = IsHost ? "Host" : IsClient ? "Client" : "Unknown";
-            Editor.NetworkOverlay.Instance.AddTextToUI("UI Host Type Text", $"Type: {hostType}", out m_TextHostType);
-            Editor.NetworkOverlay.Instance.AddTextToUI("UI Stat Text", "No Stat", out m_TextStat);
+            string hostType = IsHost ? "主机" : IsClient ? "客户端" : "未知";
+            Editor.NetworkOverlay.Instance.AddTextToUI("UI Host Type Text", $"类型：{hostType}", out m_TextHostType);
+            Editor.NetworkOverlay.Instance.AddTextToUI("UI Stat Text", "无统计数据", out m_TextStat);
             Editor.NetworkOverlay.Instance.AddTextToUI("UI Bad Conditions Text", "", out m_TextBadNetworkConditions);
         }
 
@@ -110,7 +110,7 @@ namespace Unity.BossRoom.Utils
 
                 if (m_TextStat != null)
                 {
-                    m_TextToDisplay = $"RTT: {(m_BossRoomRTT.Average * 1000).ToString("0")} ms;\nUTP RTT {m_UtpRTT.Average.ToString("0")} ms";
+                    m_TextToDisplay = $"RTT：{(m_BossRoomRTT.Average * 1000).ToString("0")} ms；\nUTP RTT：{m_UtpRTT.Average.ToString("0")} ms";
                     if (m_UtpRTT.Average > k_BadNetworkConditionsRTTThreshold)
                     {
                         m_TextStat.color = Color.red;
@@ -129,7 +129,7 @@ namespace Unity.BossRoom.Utils
                 {
                     // Right now, we only base this warning on UTP's RTT metric, but in the future we could watch for packet loss as well, or other metrics.
                     // This could be a simple icon instead of doing heavy string manipulations.
-                    m_TextBadNetworkConditions.text = m_UtpRTT.Average > k_BadNetworkConditionsRTTThreshold ? "Bad Network Conditions Detected!" : "";
+                    m_TextBadNetworkConditions.text = m_UtpRTT.Average > k_BadNetworkConditionsRTTThreshold ? "检测到网络状况不佳！" : "";
                     var color = Color.red;
                     color.a = Mathf.PingPong(Time.time, 1f);
                     m_TextBadNetworkConditions.color = color;
@@ -137,7 +137,7 @@ namespace Unity.BossRoom.Utils
             }
             else
             {
-                m_TextToDisplay = $"Connected players: {NetworkManager.Singleton.ConnectedClients.Count.ToString()}";
+                m_TextToDisplay = $"已连接玩家：{NetworkManager.Singleton.ConnectedClients.Count.ToString()}";
             }
 
             if (m_TextStat)

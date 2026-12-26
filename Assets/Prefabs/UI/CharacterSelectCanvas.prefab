@@ -140,7 +140,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Copy to clipboard
+  m_text: "\u590D\u5236\u5230\u526A\u8D34\u677F"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 9641ce046d2227445b9684161a165f68, type: 2}
   m_sharedMaterial: {fileID: -4106257185398102161, guid: 9641ce046d2227445b9684161a165f68, type: 2}
@@ -274,7 +274,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Choose your class:'
+  m_text: "\u9009\u62E9\u4F60\u7684\u804C\u4E1A\uFF1A"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 9641ce046d2227445b9684161a165f68, type: 2}
   m_sharedMaterial: {fileID: -4106257185398102161, guid: 9641ce046d2227445b9684161a165f68, type: 2}
@@ -408,9 +408,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Seating players...
-
-'
+  m_text: "\u6B63\u5728\u5B89\u6392\u5EA7\u4F4D..."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 9641ce046d2227445b9684161a165f68, type: 2}
   m_sharedMaterial: {fileID: -4106257185398102161, guid: 9641ce046d2227445b9684161a165f68, type: 2}
@@ -865,7 +863,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Choose your hero!
+  m_text: "\u9009\u62E9\u4F60\u7684\u82F1\u96C4\uFF01"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1a8c97d4cbe5134499b26527f8609c7e, type: 2}
   m_sharedMaterial: {fileID: -466885322316925189, guid: 1a8c97d4cbe5134499b26527f8609c7e, type: 2}
@@ -999,7 +997,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Join Code: '
+  m_text: "\u52A0\u5165\u7801\uFF1A"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 9641ce046d2227445b9684161a165f68, type: 2}
   m_sharedMaterial: {fileID: -4106257185398102161, guid: 9641ce046d2227445b9684161a165f68, type: 2}
@@ -1342,7 +1340,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Waiting for other players...
+  m_text: "\u6B63\u5728\u7B49\u5F85\u5176\u4ED6\u73A9\u5BB6..."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 9641ce046d2227445b9684161a165f68, type: 2}
   m_sharedMaterial: {fileID: -4106257185398102161, guid: 9641ce046d2227445b9684161a165f68, type: 2}
@@ -1552,7 +1550,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Welcome!
+  m_text: "\u6B22\u8FCE\uFF01"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 9641ce046d2227445b9684161a165f68, type: 2}
   m_sharedMaterial: {fileID: -4106257185398102161, guid: 9641ce046d2227445b9684161a165f68, type: 2}
@@ -1686,7 +1684,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Tank
+  m_text: "\u5766\u514B"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 9641ce046d2227445b9684161a165f68, type: 2}
   m_sharedMaterial: {fileID: -4106257185398102161, guid: 9641ce046d2227445b9684161a165f68, type: 2}
@@ -1887,7 +1885,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_TooltipPopup: {fileID: 5940892342300009070}
-  m_TooltipText: Ability 3
+  m_TooltipText: "\u6280\u80FD 3"
   m_ActivateOnClick: 1
   m_TooltipDelay: 0.5
 --- !u!1 &5940892341616097039
@@ -2147,9 +2145,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: '<b>Get Ready!</b>
-
-    Game Is Starting!'
+  m_text: "<b>\u51C6\u5907\u597D\u4E86\uFF01</b>\u6E38\u620F\u5373\u5C06\u5F00\u59CB\uFF01"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 9641ce046d2227445b9684161a165f68, type: 2}
   m_sharedMaterial: {fileID: -4106257185398102161, guid: 9641ce046d2227445b9684161a165f68, type: 2}
@@ -2629,7 +2625,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_TooltipPopup: {fileID: 5940892342300009070}
-  m_TooltipText: Ability 1
+  m_TooltipText: "\u6280\u80FD 1"
   m_ActivateOnClick: 1
   m_TooltipDelay: 0.5
 --- !u!1 &5940892342369331859
@@ -2721,7 +2717,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_TooltipPopup: {fileID: 5940892342300009070}
-  m_TooltipText: Ability 2
+  m_TooltipText: "\u6280\u80FD 2"
   m_ActivateOnClick: 1
   m_TooltipDelay: 0.5
 --- !u!1 &5940892342402192879
@@ -2881,10 +2877,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: '<b>An Error occurred!</b>
-
-    Please restart the game client and try
-    again to connect.'
+  m_text: "<b>\u53D1\u751F\u9519\u8BEF\uFF01</b>\u8BF7\u91CD\u542F\u6E38\u620F\u5BA2\u6237\u7AEF\u540E\u518D\u5C1D\u8BD5\u8FDE\u63A5\u3002"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 9641ce046d2227445b9684161a165f68, type: 2}
   m_sharedMaterial: {fileID: -4106257185398102161, guid: 9641ce046d2227445b9684161a165f68, type: 2}
@@ -3018,7 +3011,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: READY!
+  m_text: "\u51C6\u5907\u5C31\u7EEA\uFF01"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1a8c97d4cbe5134499b26527f8609c7e, type: 2}
   m_sharedMaterial: {fileID: -466885322316925189, guid: 1a8c97d4cbe5134499b26527f8609c7e, type: 2}
@@ -3600,6 +3593,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5940892341490189322}
     m_Modifications:
+    - target: {fileID: 463572819075978806, guid: ff848390065bf914fb60582f4d872815, type: 3}
+      propertyPath: m_text
+      value: "\u73A9\u5BB6\u540D\u79F0"
+      objectReference: {fileID: 0}
     - target: {fileID: 857184778587777497, guid: ff848390065bf914fb60582f4d872815, type: 3}
       propertyPath: m_SizeDelta.x
       value: -128.157
@@ -3898,6 +3895,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5940892341490189322}
     m_Modifications:
+    - target: {fileID: 463572819075978806, guid: ff848390065bf914fb60582f4d872815, type: 3}
+      propertyPath: m_text
+      value: "\u73A9\u5BB6\u540D\u79F0"
+      objectReference: {fileID: 0}
     - target: {fileID: 857184778587777497, guid: ff848390065bf914fb60582f4d872815, type: 3}
       propertyPath: m_SizeDelta.x
       value: -56.959
@@ -4076,6 +4077,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5940892341490189322}
     m_Modifications:
+    - target: {fileID: 463572819075978806, guid: ff848390065bf914fb60582f4d872815, type: 3}
+      propertyPath: m_text
+      value: "\u73A9\u5BB6\u540D\u79F0"
+      objectReference: {fileID: 0}
     - target: {fileID: 857184778587777497, guid: ff848390065bf914fb60582f4d872815, type: 3}
       propertyPath: m_SizeDelta.x
       value: -56.959
@@ -4382,6 +4387,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5940892341490189322}
     m_Modifications:
+    - target: {fileID: 463572819075978806, guid: ff848390065bf914fb60582f4d872815, type: 3}
+      propertyPath: m_text
+      value: "\u73A9\u5BB6\u540D\u79F0"
+      objectReference: {fileID: 0}
     - target: {fileID: 857184778587777497, guid: ff848390065bf914fb60582f4d872815, type: 3}
       propertyPath: m_SizeDelta.x
       value: -64.078
@@ -4560,6 +4569,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5940892341490189322}
     m_Modifications:
+    - target: {fileID: 463572819075978806, guid: ff848390065bf914fb60582f4d872815, type: 3}
+      propertyPath: m_text
+      value: "\u73A9\u5BB6\u540D\u79F0"
+      objectReference: {fileID: 0}
     - target: {fileID: 857184778587777497, guid: ff848390065bf914fb60582f4d872815, type: 3}
       propertyPath: m_SizeDelta.x
       value: -64.079
@@ -4870,6 +4883,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5940892341490189322}
     m_Modifications:
+    - target: {fileID: 463572819075978806, guid: ff848390065bf914fb60582f4d872815, type: 3}
+      propertyPath: m_text
+      value: "\u73A9\u5BB6\u540D\u79F0"
+      objectReference: {fileID: 0}
     - target: {fileID: 857184778587777497, guid: ff848390065bf914fb60582f4d872815, type: 3}
       propertyPath: m_SizeDelta.x
       value: -64.078
@@ -5110,6 +5127,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5940892341490189322}
     m_Modifications:
+    - target: {fileID: 463572819075978806, guid: ff848390065bf914fb60582f4d872815, type: 3}
+      propertyPath: m_text
+      value: "\u73A9\u5BB6\u540D\u79F0"
+      objectReference: {fileID: 0}
     - target: {fileID: 857184778587777497, guid: ff848390065bf914fb60582f4d872815, type: 3}
       propertyPath: m_SizeDelta.x
       value: -62.37
@@ -5295,6 +5316,10 @@ PrefabInstance:
     - target: {fileID: 1447857259, guid: ff848390065bf914fb60582f4d872815, type: 3}
       propertyPath: m_Enabled
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 463572819075978806, guid: ff848390065bf914fb60582f4d872815, type: 3}
+      propertyPath: m_text
+      value: "\u73A9\u5BB6\u540D\u79F0"
       objectReference: {fileID: 0}
     - target: {fileID: 857184778587777497, guid: ff848390065bf914fb60582f4d872815, type: 3}
       propertyPath: m_SizeDelta.x

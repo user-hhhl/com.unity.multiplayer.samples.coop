@@ -61,7 +61,7 @@ namespace Unity.BossRoom.Gameplay.UI
             }
             else
             {
-                PopupManager.ShowPopupPanel("Could not create new Profile", "A profile already exists with this same name. Select one of the already existing profiles or create a new one.");
+                PopupManager.ShowPopupPanel("无法创建新档案", "已存在同名档案。请选择已有档案，或换一个名称创建新档案。");
             }
         }
 

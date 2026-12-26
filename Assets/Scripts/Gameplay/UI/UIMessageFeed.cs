@@ -49,13 +49,13 @@ namespace Unity.BossRoom.Gameplay.UI
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         void OnCheatUsedEvent(CheatUsedMessage eventMessage)
         {
-            DisplayMessage($"Cheat {eventMessage.CheatUsed} used by {eventMessage.CheaterName}");
+            DisplayMessage($"作弊指令 {eventMessage.CheatUsed} 由 {eventMessage.CheaterName} 使用");
         }
 #endif
 
         void OnDoorStateChangedEvent(DoorStateChangedEventMessage eventMessage)
         {
-            DisplayMessage(eventMessage.IsDoorOpen ? "The Door has been opened!" : "The Door is closing.");
+            DisplayMessage(eventMessage.IsDoorOpen ? "大门已打开！" : "大门正在关闭。");
         }
 
         void OnConnectionEvent(ConnectionEventMessage eventMessage)
@@ -63,7 +63,7 @@ namespace Unity.BossRoom.Gameplay.UI
             switch (eventMessage.ConnectStatus)
             {
                 case ConnectStatus.Success:
-                    DisplayMessage($"{eventMessage.PlayerName} has joined the game!");
+                    DisplayMessage($"{eventMessage.PlayerName} 加入了游戏！");
                     break;
                 case ConnectStatus.ServerFull:
                 case ConnectStatus.LoggedInAgain:
@@ -71,7 +71,7 @@ namespace Unity.BossRoom.Gameplay.UI
                 case ConnectStatus.GenericDisconnect:
                 case ConnectStatus.IncompatibleBuildType:
                 case ConnectStatus.HostEndedSession:
-                    DisplayMessage($"{eventMessage.PlayerName} has left the game!");
+                    DisplayMessage($"{eventMessage.PlayerName} 离开了游戏！");
                     break;
             }
         }
@@ -88,11 +88,11 @@ namespace Unity.BossRoom.Gameplay.UI
                     switch (eventMessage.NewLifeState)
                     {
                         case LifeState.Alive:
-                            DisplayMessage($"{eventMessage.CharacterName} has been reanimated!");
+                            DisplayMessage($"{eventMessage.CharacterName} 已复活！");
                             break;
                         case LifeState.Fainted:
                         case LifeState.Dead:
-                            DisplayMessage($"{eventMessage.CharacterName} has been defeated!");
+                            DisplayMessage($"{eventMessage.CharacterName} 被击败了！");
                             break;
                         default:
                             throw new ArgumentOutOfRangeException();

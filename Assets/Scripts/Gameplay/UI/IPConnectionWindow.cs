@@ -90,11 +90,11 @@ namespace Unity.BossRoom.Gameplay.UI
 
             while (seconds > 0)
             {
-                m_TitleText.text = $"Connecting...\n{seconds}";
+                m_TitleText.text = $"连接中...\n{seconds}";
                 yield return new WaitForSeconds(1f);
                 seconds--;
             }
-            m_TitleText.text = "Connecting...";
+            m_TitleText.text = "连接中...";
 
             endAction();
         }

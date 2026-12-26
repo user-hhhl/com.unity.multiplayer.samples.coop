@@ -330,7 +330,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: Music Volume
+  m_Text: "\u97F3\u4E50\u97F3\u91CF"
 --- !u!1 &1591034540787035143
 GameObject:
   m_ObjectHideFlags: 0
@@ -445,7 +445,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: Overall Volume
+  m_Text: "\u603B\u97F3\u91CF"
 --- !u!1 &1591034541050051855
 GameObject:
   m_ObjectHideFlags: 0
@@ -896,9 +896,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'Settings
-
-'
+  m_Text: "\u8BBE\u7F6E"
 --- !u!1 &5089378847094864942
 GameObject:
   m_ObjectHideFlags: 0
@@ -1797,9 +1795,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'Return to Menu?
-
-'
+  m_Text: "\u8FD4\u56DE\u83DC\u5355\uFF1F"
 --- !u!1001 &2966618817979551825
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1810,7 +1806,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 7721113380232533813, guid: addf3685293c35d48a673397c748f116, type: 3}
       propertyPath: m_text
-      value: Cancel
+      value: "\u53D6\u6D88"
       objectReference: {fileID: 0}
     - target: {fileID: 7721113380319664578, guid: addf3685293c35d48a673397c748f116, type: 3}
       propertyPath: m_Name
@@ -1948,7 +1944,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 7721113380232533813, guid: addf3685293c35d48a673397c748f116, type: 3}
       propertyPath: m_text
-      value: Confirm
+      value: "\u786E\u8BA4"
       objectReference: {fileID: 0}
     - target: {fileID: 7721113380319664578, guid: addf3685293c35d48a673397c748f116, type: 3}
       propertyPath: m_Name
@@ -2086,7 +2082,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 7721113380232533813, guid: addf3685293c35d48a673397c748f116, type: 3}
       propertyPath: m_text
-      value: Start
+      value: "\u5F00\u59CB"
       objectReference: {fileID: 0}
     - target: {fileID: 7721113380319664578, guid: addf3685293c35d48a673397c748f116, type: 3}
       propertyPath: m_Name

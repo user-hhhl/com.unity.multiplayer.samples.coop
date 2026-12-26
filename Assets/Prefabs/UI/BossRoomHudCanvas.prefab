@@ -65,7 +65,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Hero Actions
+  m_text: "\u82F1\u96C4\u6280\u80FD"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 9641ce046d2227445b9684161a165f68, type: 2}
   m_sharedMaterial: {fileID: -4106257185398102161, guid: 9641ce046d2227445b9684161a165f68, type: 2}
@@ -274,7 +274,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Try to defeat the boss!
+  m_text: "\u8BD5\u7740\u51FB\u8D25 Boss\uFF01"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1a8c97d4cbe5134499b26527f8609c7e, type: 2}
   m_sharedMaterial: {fileID: -466885322316925189, guid: 1a8c97d4cbe5134499b26527f8609c7e, type: 2}
@@ -781,7 +781,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Move / Target
+  m_text: "\u79FB\u52A8 / \u7784\u51C6"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 9641ce046d2227445b9684161a165f68, type: 2}
   m_sharedMaterial: {fileID: -4106257185398102161, guid: 9641ce046d2227445b9684161a165f68, type: 2}
@@ -915,7 +915,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Zoom
+  m_text: "\u7F29\u653E"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 9641ce046d2227445b9684161a165f68, type: 2}
   m_sharedMaterial: {fileID: -4106257185398102161, guid: 9641ce046d2227445b9684161a165f68, type: 2}
@@ -1183,7 +1183,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Primary Attack
+  m_text: "\u666E\u901A\u653B\u51FB"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 9641ce046d2227445b9684161a165f68, type: 2}
   m_sharedMaterial: {fileID: -4106257185398102161, guid: 9641ce046d2227445b9684161a165f68, type: 2}
@@ -1856,7 +1856,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: OK
+  m_text: "\u786E\u5B9A"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1a8c97d4cbe5134499b26527f8609c7e, type: 2}
   m_sharedMaterial: {fileID: -466885322316925189, guid: 1a8c97d4cbe5134499b26527f8609c7e, type: 2}
@@ -1933,6 +1933,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5277713031684110775}
     m_Modifications:
+    - target: {fileID: 7109257143100445582, guid: 7562e0bb2a96dfc4996f8ab34f4a0cee, type: 3}
+      propertyPath: m_Text
+      value: "\u6B22\u547C"
+      objectReference: {fileID: 0}
     - target: {fileID: 7109257143461247492, guid: 7562e0bb2a96dfc4996f8ab34f4a0cee, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -1956,6 +1960,14 @@ PrefabInstance:
     - target: {fileID: 7109257143461247492, guid: 7562e0bb2a96dfc4996f8ab34f4a0cee, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7109257143633923467, guid: 7562e0bb2a96dfc4996f8ab34f4a0cee, type: 3}
+      propertyPath: m_Text
+      value: "\u8DF3\u821E"
+      objectReference: {fileID: 0}
+    - target: {fileID: 7109257143761945483, guid: 7562e0bb2a96dfc4996f8ab34f4a0cee, type: 3}
+      propertyPath: m_Text
+      value: "\u5750\u4E0B"
       objectReference: {fileID: 0}
     - target: {fileID: 7109257143859656614, guid: 7562e0bb2a96dfc4996f8ab34f4a0cee, type: 3}
       propertyPath: m_AnchorMax.y
@@ -2120,6 +2132,10 @@ PrefabInstance:
     - target: {fileID: 7109257144468149065, guid: 7562e0bb2a96dfc4996f8ab34f4a0cee, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7109257144862093997, guid: 7562e0bb2a96dfc4996f8ab34f4a0cee, type: 3}
+      propertyPath: m_Text
+      value: "\u6325\u624B"
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2416,7 +2432,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1201613408548134179, guid: 334e483163a0ba54bb764e318223c9ba, type: 3}
       propertyPath: m_TooltipText
-      value: btn2
+      value: "\u6309\u952E 2"
       objectReference: {fileID: 0}
     - target: {fileID: 1201613408548134179, guid: 334e483163a0ba54bb764e318223c9ba, type: 3}
       propertyPath: m_TooltipPopup
@@ -2424,7 +2440,7 @@ PrefabInstance:
       objectReference: {fileID: 5277713031239650847}
     - target: {fileID: 3705079063758597179, guid: 334e483163a0ba54bb764e318223c9ba, type: 3}
       propertyPath: m_TooltipText
-      value: btn1
+      value: "\u6309\u952E 1"
       objectReference: {fileID: 0}
     - target: {fileID: 3705079063758597179, guid: 334e483163a0ba54bb764e318223c9ba, type: 3}
       propertyPath: m_TooltipPopup
@@ -2432,7 +2448,7 @@ PrefabInstance:
       objectReference: {fileID: 5277713031239650847}
     - target: {fileID: 4536672327269264419, guid: 334e483163a0ba54bb764e318223c9ba, type: 3}
       propertyPath: m_TooltipText
-      value: btn3
+      value: "\u6309\u952E 3"
       objectReference: {fileID: 0}
     - target: {fileID: 4536672327269264419, guid: 334e483163a0ba54bb764e318223c9ba, type: 3}
       propertyPath: m_TooltipPopup
@@ -2440,12 +2456,16 @@ PrefabInstance:
       objectReference: {fileID: 5277713031239650847}
     - target: {fileID: 8541408498845648049, guid: 334e483163a0ba54bb764e318223c9ba, type: 3}
       propertyPath: m_TooltipText
-      value: Open/close the Emote panel
+      value: "\u6253\u5F00/\u5173\u95ED\u8868\u60C5\u9762\u677F"
       objectReference: {fileID: 0}
     - target: {fileID: 8541408498845648049, guid: 334e483163a0ba54bb764e318223c9ba, type: 3}
       propertyPath: m_TooltipPopup
       value: 
       objectReference: {fileID: 5277713031239650847}
+    - target: {fileID: 9059929380136398060, guid: 334e483163a0ba54bb764e318223c9ba, type: 3}
+      propertyPath: m_Text
+      value: "\u6280\u80FD 1"
+      objectReference: {fileID: 0}
     - target: {fileID: 9059929380243764539, guid: 334e483163a0ba54bb764e318223c9ba, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -2470,6 +2490,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 9059929380362573695, guid: 334e483163a0ba54bb764e318223c9ba, type: 3}
+      propertyPath: m_Text
+      value: "\u6280\u80FD 2"
+      objectReference: {fileID: 0}
     - target: {fileID: 9059929380544550687, guid: 334e483163a0ba54bb764e318223c9ba, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -2493,6 +2517,10 @@ PrefabInstance:
     - target: {fileID: 9059929380544550687, guid: 334e483163a0ba54bb764e318223c9ba, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9059929380831878974, guid: 334e483163a0ba54bb764e318223c9ba, type: 3}
+      propertyPath: m_Text
+      value: "\u653B\u51FB"
       objectReference: {fileID: 0}
     - target: {fileID: 9059929381413149715, guid: 334e483163a0ba54bb764e318223c9ba, type: 3}
       propertyPath: m_AnchorMax.y
@@ -2634,6 +2662,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 9059929381991440442, guid: 334e483163a0ba54bb764e318223c9ba, type: 3}
+      propertyPath: m_Text
+      value: "\u8868\u60C5\uFF01"
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2652,13 +2684,58 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5277713031684110775}
     m_Modifications:
+    - target: {fileID: 277098652668227279, guid: 8a7264ba4f271fa4fa6de65ef54333a7, type: 3}
+      propertyPath: m_text
+      value: "\u4F20\u9001\u6A21\u5F0F\u5F00\u5173"
+      objectReference: {fileID: 0}
+    - target: {fileID: 637141743512318501, guid: 8a7264ba4f271fa4fa6de65ef54333a7, type: 3}
+      propertyPath: m_text
+      value: "\u6467\u6BC1 / \u4FEE\u590D\u4F20\u9001\u95E8"
+      objectReference: {fileID: 0}
+    - target: {fileID: 649489175755438353, guid: 8a7264ba4f271fa4fa6de65ef54333a7, type: 3}
+      propertyPath: m_text
+      value: "\u751F\u6210 Boss"
+      objectReference: {fileID: 0}
     - target: {fileID: 797167611908236020, guid: 8a7264ba4f271fa4fa6de65ef54333a7, type: 3}
       propertyPath: m_Canvas
       value: 
       objectReference: {fileID: 5277713031684110774}
+    - target: {fileID: 2421897982836340649, guid: 8a7264ba4f271fa4fa6de65ef54333a7, type: 3}
+      propertyPath: m_text
+      value: "\u8D85\u7EA7\u52A0\u901F\u5F00\u5173"
+      objectReference: {fileID: 0}
+    - target: {fileID: 2679791807507173189, guid: 8a7264ba4f271fa4fa6de65ef54333a7, type: 3}
+      propertyPath: m_text
+      value: "\u6309 \u201C/\u201D \u952E\u53EF\u6253\u5F00\u6216\u5173\u95ED\u6B64\u7A97\u53E3\uFF1B\u5728\u79FB\u52A8\u8BBE\u5907\u4E0A\u8BF7\u540C\u65F6\u4F7F\u7528
+        4 \u6839\u624B\u6307"
+      objectReference: {fileID: 0}
     - target: {fileID: 2885098433089441387, guid: 8a7264ba4f271fa4fa6de65ef54333a7, type: 3}
       propertyPath: m_Name
       value: CheatsPopupPanel
+      objectReference: {fileID: 0}
+    - target: {fileID: 3858202051794728086, guid: 8a7264ba4f271fa4fa6de65ef54333a7, type: 3}
+      propertyPath: m_text
+      value: "\u5F00\u5173\u95E8"
+      objectReference: {fileID: 0}
+    - target: {fileID: 3944910749074775886, guid: 8a7264ba4f271fa4fa6de65ef54333a7, type: 3}
+      propertyPath: m_text
+      value: "\u51FB\u6740\u6240\u6709\u654C\u4EBA"
+      objectReference: {fileID: 0}
+    - target: {fileID: 6254780512969792798, guid: 8a7264ba4f271fa4fa6de65ef54333a7, type: 3}
+      propertyPath: m_text
+      value: "\u65E0\u654C\u6A21\u5F0F\u5F00\u5173"
+      objectReference: {fileID: 0}
+    - target: {fileID: 6271467218402269198, guid: 8a7264ba4f271fa4fa6de65ef54333a7, type: 3}
+      propertyPath: m_text
+      value: "\u51FB\u6740\u76EE\u6807"
+      objectReference: {fileID: 0}
+    - target: {fileID: 6524984927320345533, guid: 8a7264ba4f271fa4fa6de65ef54333a7, type: 3}
+      propertyPath: m_text
+      value: "\u8C03\u8BD5\u4F5C\u5F0A"
+      objectReference: {fileID: 0}
+    - target: {fileID: 6903512172989931432, guid: 8a7264ba4f271fa4fa6de65ef54333a7, type: 3}
+      propertyPath: m_text
+      value: "\u6CBB\u7597\u73A9\u5BB6"
       objectReference: {fileID: 0}
     - target: {fileID: 7893676886333526174, guid: 8a7264ba4f271fa4fa6de65ef54333a7, type: 3}
       propertyPath: m_Pivot.x
@@ -2744,6 +2821,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8730681299727307797, guid: 8a7264ba4f271fa4fa6de65ef54333a7, type: 3}
+      propertyPath: m_text
+      value: "\u8FDB\u5165\u7ED3\u7B97\u754C\u9762"
+      objectReference: {fileID: 0}
+    - target: {fileID: 8773562443087635893, guid: 8a7264ba4f271fa4fa6de65ef54333a7, type: 3}
+      propertyPath: m_text
+      value: "\u751F\u6210\u5C0F\u6076\u9B54"
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2773,6 +2858,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5277713031684110775}
     m_Modifications:
+    - target: {fileID: 250046666732236924, guid: 8b2306d4cfca3b642afa5534b0ba275a, type: 3}
+      propertyPath: m_text
+      value: "\u82F1\u96C4\u540D\u79F0"
+      objectReference: {fileID: 0}
     - target: {fileID: 5210474333085558483, guid: 8b2306d4cfca3b642afa5534b0ba275a, type: 3}
       propertyPath: m_HeroName
       value: 

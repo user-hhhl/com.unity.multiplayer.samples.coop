@@ -53,11 +53,11 @@ namespace Unity.BossRoom.Utils
 #endif
         bool m_Shown;
 
-        const string k_None = "None";
-        const string k_ConnectionCyclesScenarioName = "Connections Cycle";
-        const string k_RandomConnectionSwapScenarioName = "Random Connections Swap";
-        const string k_PauseString = "Pause";
-        const string k_ResumeString = "Resume";
+        const string k_None = "无";
+        const string k_ConnectionCyclesScenarioName = "连接数循环";
+        const string k_RandomConnectionSwapScenarioName = "随机切换连接";
+        const string k_PauseString = "暂停";
+        const string k_ResumeString = "继续";
 
         void Awake()
         {
@@ -180,8 +180,10 @@ namespace Unity.BossRoom.Utils
             // Adding all available presets
             foreach (var networkSimulatorPreset in NetworkSimulatorPresets.Values)
             {
-                m_SimulatorPresets[networkSimulatorPreset.Name] = networkSimulatorPreset;
-                optionData.Add(new TMP_Dropdown.OptionData(networkSimulatorPreset.Name));
+                // 预设名来自扩展包（英文），界面显示用中文，字典仍以显示文本为键映射回原预设
+                var presetDisplayName = LocalizePresetName(networkSimulatorPreset.Name);
+                m_SimulatorPresets[presetDisplayName] = networkSimulatorPreset;
+                optionData.Add(new TMP_Dropdown.OptionData(presetDisplayName));
             }
             m_PresetsDropdown.AddOptions(optionData);
             m_PresetsDropdown.onValueChanged.AddListener(OnPresetChanged);
@@ -213,11 +215,12 @@ namespace Unity.BossRoom.Utils
                 }
 
                 var selectedPreset = m_PresetsDropdown.options[m_PresetsDropdown.value].text;
-                if (selectedPreset != m_NetworkSimulator.CurrentPreset.Name)
+                var currentPresetDisplayName = LocalizePresetName(m_NetworkSimulator.CurrentPreset.Name);
+                if (selectedPreset != currentPresetDisplayName)
                 {
                     for (var i = 0; i < m_PresetsDropdown.options.Count; i++)
                     {
-                        if (m_PresetsDropdown.options[i].text == m_NetworkSimulator.CurrentPreset.Name)
+                        if (m_PresetsDropdown.options[i].text == currentPresetDisplayName)
                         {
                             m_PresetsDropdown.value = i;
                         }
@@ -281,11 +284,30 @@ namespace Unity.BossRoom.Utils
             }
             else
             {
-                m_ScenariosButtonText.text = "None";
+                m_ScenariosButtonText.text = k_None;
                 m_ScenariosButton.interactable = false;
                 m_ScenariosButtonText.color = m_ScenariosButton.colors.disabledColor;
             }
         }
 #endif
+        // 把扩展包内置的网络预设名转成中文显示；未收录的保持原文
+        static string LocalizePresetName(string presetName)
+        {
+            switch (presetName)
+            {
+                case "None": return "无";
+                case "Home Broadband [WIFI, Cable, Console, PC]": return "家庭宽带 [WiFi / 有线 / 主机 / PC]";
+                case "Mobile 2G [CDMA & GSM, '00]": return "移动 2G [CDMA & GSM，'00]";
+                case "Mobile 2.5G [GPRS, G, '00]": return "移动 2.5G [GPRS，G，'00]";
+                case "Mobile 2.75G [Edge, E, '06]": return "移动 2.75G [Edge，E，'06]";
+                case "Mobile 3G [WCDMA & UMTS, '03]": return "移动 3G [WCDMA & UMTS，'03]";
+                case "Mobile 3.5G [HSDPA, H, '06]": return "移动 3.5G [HSDPA，H，'06]";
+                case "Mobile 3.75G [HDSDPA+, H+, '11]": return "移动 3.75G [HSPA+，H+，'11]";
+                case "Mobile 4G [4G, LTE, '13]": return "移动 4G [4G，LTE，'13]";
+                case "Mobile 4.5G [4G+, LTE-A, '16]": return "移动 4.5G [4G+，LTE-A，'16]";
+                case "Mobile 5G ['20]": return "移动 5G ['20]";
+                default: return presetName;
+            }
+        }
     }
 }

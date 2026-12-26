@@ -39,7 +39,7 @@ namespace Unity.BossRoom.Gameplay.UI
             if (!string.IsNullOrEmpty(localLobby.LobbyCode))
             {
                 m_LobbyCode = localLobby.LobbyCode;
-                m_RoomNameText.text = $"Lobby Code: {m_LobbyCode}";
+                m_RoomNameText.text = $"大厅代码：{m_LobbyCode}";
                 gameObject.SetActive(true);
                 m_CopyToClipboardButton.gameObject.SetActive(true);
             }
