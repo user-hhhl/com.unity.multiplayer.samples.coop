@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unity 70 天学习计划 · C# 补课 + 开源项目实战</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --text: #1c1f24; --muted: #6b7280;
+    --border: #e5e7eb; --accent: #2f6feb; --accent-soft: #e8f0fe;
+    --done: #16a34a; --done-soft: #e7f6ec; --track: #e5e7eb;
+    --warn: #b45309; --warn-soft: #fef3e2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111317; --card: #1a1d23; --text: #e6e8ec; --muted: #9aa1ad;
+      --border: #2a2f38; --accent: #6ea0ff; --accent-soft: #1c2740;
+      --done: #4ade80; --done-soft: #16281f; --track: #2a2f38;
+      --warn: #fbbf24; --warn-soft: #2a2313;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px 20px 60px; background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    font-size: 14px; line-height: 1.65;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; }
+  h1 { font-size: 22px; font-weight: 600; margin: 0 0 6px; }
+  .sub { color: var(--muted); margin: 0 0 18px; font-size: 13px; }
+  .rule {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 16px; margin-bottom: 14px; color: var(--muted); font-size: 13px;
+  }
+  .rule b { color: var(--text); font-weight: 600; }
+  .rule code { background: var(--track); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+  .warn { background: var(--warn-soft); border-color: var(--warn); color: var(--text); }
+  .bar-row {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 20px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 16px; position: sticky; top: 0; z-index: 5;
+  }
+  .track { flex: 1; height: 8px; background: var(--track); border-radius: 99px; overflow: hidden; }
+  .fill { height: 100%; width: 0; background: var(--accent); border-radius: 99px; transition: width .25s ease; }
+  .count { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--muted); min-width: 86px; text-align: right; }
+  button.reset {
+    background: transparent; color: var(--muted); border: 1px solid var(--border);
+    border-radius: 8px; padding: 5px 10px; font-size: 12px; cursor: pointer; font-family: inherit;
+  }
+  button.reset:hover { color: var(--text); }
+  h2 { font-size: 16px; font-weight: 600; margin: 30px 0 4px; }
+  .ph-desc { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 6px; font-size: 13px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-weight: 600; color: var(--muted); font-size: 12px; white-space: nowrap; }
+  td b { font-weight: 600; }
+  .day {
+    display: flex; gap: 12px; align-items: flex-start;
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 11px 14px; margin-bottom: 8px; transition: background .15s ease, border-color .15s ease;
+  }
+  .day.done { background: var(--done-soft); border-color: var(--done); }
+  .day input[type=checkbox] {
+    appearance: none; width: 18px; height: 18px; margin: 2px 0 0; flex: none;
+    border: 1.5px solid var(--muted); border-radius: 5px; cursor: pointer; position: relative; background: transparent;
+  }
+  .day input[type=checkbox]:checked { background: var(--done); border-color: var(--done); }
+  .day input[type=checkbox]:checked::after {
+    content: ""; position: absolute; left: 5px; top: 1px; width: 5px; height: 10px;
+    border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg);
+  }
+  .dnum {
+    flex: none; min-width: 52px; font-size: 12px; font-weight: 600; color: var(--accent);
+    background: var(--accent-soft); border-radius: 6px; text-align: center; padding: 2px 0; margin-top: 1px;
+    font-variant-numeric: tabular-nums;
+  }
+  .day.done .dnum { color: var(--done); }
+  .body { flex: 1; }
+  .t { font-weight: 600; }
+  .tag {
+    display: inline-block; margin-left: 4px; font-size: 11px; line-height: 1.7; vertical-align: 1px;
+    color: var(--accent); background: var(--accent-soft); border-radius: 4px; padding: 0 6px; white-space: nowrap;
+  }
+  .day.done .tag { color: var(--muted); background: var(--track); }
+  .s { color: var(--muted); font-size: 13px; }
+  .day.done .t, .day.done .s { color: var(--muted); }
+  .day.done .t { text-decoration: line-through; }
+  footer { margin-top: 36px; color: var(--muted); font-size: 12px; }
+  @media print { body { background: #fff; padding: 0; } .bar-row { position: static; } button.reset { display: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Unity 70 天学习计划 · C# 补课 + 开源项目实战</h1>
+  <p class="sub">每天 1 小时 · 先用 10 天把 C# 补到能读源码，再拆 Boss Room、改它、照着做自己的</p>
+
+  <div class="rule">
+    <b>v2 调整说明（本次改动）：</b>
+    原计划 <b>没有单独排 C#</b>——Day 6 直接从「读目录」开始，等于默认你已经会抽象类、接口、泛型、委托/事件、async/await。现在新增 <b>阶段 0.5 · C# 补课（Day 6–15）</b>，原 60 天整体顺延 10 天，共 70 天；阅读阶段每天加了「C# 锚点」小标签，指回对应的补课日。<br>
+    <b>进度不会丢：</b>页面打开时会自动把旧进度（Day 1–5 原地不动，Day 6–60 顺延为 Day 16–70）迁移到新编号。
+  </div>
+
+  <div class="rule">
+    <b>暂定主线仓库：</b>Unity 官方 <b>Boss Room</b>（<code>Unity-Technologies/com.unity.multiplayer.samples.coop</code>，标签 <b>v2.5.0</b>，编辑器 <b>2022.3.22f1</b>）。官方开发并测试过 <b>Windows / Mac / iOS / Android</b>，是少数真正“双端都验证过”的 2022.3 完整游戏工程；含 Netcode for GameObjects、Cinemachine、URP、对象池、状态机、连接审批与断线重连，官方文档齐全。下面清单里有更轻或更新版本的候选，方向定下来后再换主线也不迟。
+  </div>
+  <div class="rule warn">
+    <b>三个前提先说清：</b>
+    ① 仓库 <code>main</code> 分支已经是 Unity 6，<b>必须用 v2.5.0 标签</b>（或更早的 2022 标签）；② 用了 Git LFS，<b>先装 Git LFS 再 clone</b>，直接下 zip 会丢贴图模型；③ 可以不开 UGS（Unity Gaming Services）运行，局域网或直连 IP 就能联机，不必注册云端服务。另：这是 Unity Companion License 的学习型示例，适合读和改，不要直接拿去商用发行。
+  </div>
+
+  <div class="rule">
+    <b>开工四步（推荐版本：Unity 2022.3.22f1c1；2022.3.62f3c1 亦可）：</b>
+    ① 安装 <b>Unity 2022.3.22f1c1</b>：Hub → 安装 Unity 编辑器 → 顶部「存档」标签 → 搜索 2022.3.22 → 选 2022.3.22f1c1 → 勾选 <b>Android Build Support</b>（含 OpenJDK、Android SDK &amp; NDK Tools），要 IL2CPP 再勾 <b>Windows Build Support (IL2CPP)</b>。<br>
+    ② 安装 Git LFS：<code>git lfs install</code>（当前机器 git 没有 lfs 子命令）。<br>
+    ③ 克隆并锁定标签：<code>git clone https://github.com/Unity-Technologies/com.unity.multiplayer.samples.coop.git</code> → <code>git checkout v2.5.0</code> → <code>git lfs pull</code>。<br>
+    ④ Hub → 添加 → 选择该目录 → 打开 <code>Startup</code> 场景 → Play；首次导入较慢属正常。
+  </div>
+
+  <div class="bar-row">
+    <div class="track"><div class="fill" id="fill"></div></div>
+    <div class="count" id="count">0 / 70</div>
+    <button class="reset" id="reset">清空进度</button>
+  </div>
+
+  <h2>候选开源项目清单（版本先不定死）</h2>
+  <p class="ph-desc">下面按方向列出可选项目，覆盖 2022.3、Unity 6 和 2020.3。先按你想学的方向选，再决定装哪个编辑器；目前暂时把 Boss Room 当作默认主线。</p>
+  <table>
+    <tr><th>项目</th><th>Unity 版本</th><th>平台</th><th>体量 / 许可</th><th>适合什么时候用</th></tr>
+    <tr>
+      <td><b>Boss Room</b><br><span class="s">Unity-Technologies/com.unity.multiplayer.samples.coop @ v2.5.0</span></td>
+      <td>2022.3.22f1</td>
+      <td>Windows / Mac / iOS / Android（官方测试）</td>
+      <td>千级脚本，Unity Companion License</td>
+      <td><b>主线候选</b>：架构、联机、双端打包、状态机、对象池都能学到真东西</td>
+    </tr>
+    <tr>
+      <td><b>Megacity Metro</b><br><span class="s">Unity-Technologies/megacity-metro</span></td>
+      <td>6000.1.0f1（Unity 6）</td>
+      <td>Windows / Mac / Android / iOS（README 声明）</td>
+      <td>体量大，克隆可达 20 分钟；Unity Companion License</td>
+      <td>进阶：DOTS/ECS + Netcode for Entities，150 人同局，<b>不适合入门</b></td>
+    </tr>
+    <tr>
+      <td><b>Happy Harvest</b><br><span class="s">Unity 官方 2D 示例（Asset Store / 中国资源商店）</span></td>
+      <td>2022 LTS（中国资源商店为团结 1.9.0+ 适配版）</td>
+      <td>桌面与移动（官方称可测手机）</td>
+      <td>约 40 MB，免费</td>
+      <td>2D URP：光影、Tilemap、骨骼动画、VFX Graph</td>
+    </tr>
+    <tr>
+      <td><b>Gem Hunter Match</b><br><span class="s">Unity 官方 2D 三消示例</span></td>
+      <td>原始 2022.3.41</td>
+      <td>跨平台（官方称可测手机）</td>
+      <td>约 33 MB，免费</td>
+      <td>2D 三消：数据驱动关卡/商店/道具，体量小好读</td>
+    </tr>
+    <tr>
+      <td><b>Dragon Crashers URP 2D</b><br><span class="s">Unity 官方 2D 示例</span></td>
+      <td>2022 LTS</td>
+      <td>手机与桌面</td>
+      <td>免费，Asset Store</td>
+      <td>2D 横版 Idle RPG 切片；UI Toolkit 另有单独示例</td>
+    </tr>
+    <tr>
+      <td><b>GUNBOND</b><br><span class="s">wangdingwen163/gunbond-full</span></td>
+      <td>2022.3.62（f3c1 / f2c1）</td>
+      <td>Windows（README 未列移动端）</td>
+      <td>154 个 C# 脚本 / 单场景；代码 MIT</td>
+      <td><b>备选 A</b>：单机俯视角射击 Roguelite，中文文档全，适合读代码学设计模式</td>
+    </tr>
+    <tr>
+      <td><b>Legends-Of-Heroes</b><br><span class="s">FlameskyDexive/Legends-Of-Heroes</span></td>
+      <td>2022.3.62f3</td>
+      <td>Win / Android（一键打包已验证）</td>
+      <td>ET 前后端框架，体量大；MIT</td>
+      <td>想做服务端、热更（HybridCLR）时再看；需 .NET 10 与 Rider</td>
+    </tr>
+    <tr>
+      <td><b>Unity-KingdomRush-Demo</b><br><span class="s">Sonic7zx/Unity-KingdomRush-Demo</span></td>
+      <td>2022.3 LTS</td>
+      <td>Windows（需自己加 Android）</td>
+      <td>2D 塔防 MVP，19 次提交；MIT</td>
+      <td><b>备选 B</b>：体量最小，2D 路线（Tilemap、Waypoint、BlendTree、对象池、波次经济）</td>
+    </tr>
+    <tr>
+      <td><b>Pal3.Unity</b><br><span class="s">0x7c13/Pal3.Unity</span></td>
+      <td>6000.7.0f1（Unity 6）</td>
+      <td>Windows / Mac / Linux / iOS / Android</td>
+      <td>GPL-3.0；需自备正版游戏数据</td>
+      <td>研究大型 RPG 重制与跨端 CI；工程大，资源需自行准备</td>
+    </tr>
+    <tr>
+      <td><b>Project Ether</b><br><span class="s">NeonSaya/Project-Ether</span></td>
+      <td>2022.3.22f1</td>
+      <td>Windows VR + Android 一体机</td>
+      <td>GPL-3.0</td>
+      <td>VR 方向：URP + XR Interaction Toolkit + Jobs/Burst</td>
+    </tr>
+    <tr>
+      <td><b>Multiplayer-FPS</b><br><span class="s">Armour/Multiplayer-FPS</span></td>
+      <td>2022.3.55f1</td>
+      <td>PC</td>
+      <td>MIT；依赖 Photon PUN2</td>
+      <td>想学 PUN2 联机 FPS；部分输入分支 2020 后未维护</td>
+    </tr>
+    <tr>
+      <td><b>Boat Attack</b><br><span class="s">Unity-Technologies/BoatAttack</span></td>
+      <td>2020.3.23f1（另有 6000.x 分支）</td>
+      <td>移动优化，含 iOS / Android 配置</td>
+      <td>URP 示例；Unity Companion License</td>
+      <td>只建议当 URP 渲染与移动端优化的参考，不作 2022 主线</td>
+    </tr>
+  </table>
+
+  <h2>模拟类开源项目（补充清单）</h2>
+  <p class="ph-desc">模拟类里“2022.3 + 完整 + 双端”同样稀缺，下表按类型列出；标注“需确认”的表示仓库未声明许可或平台，clone 后先看 LICENSE 与 README。</p>
+  <table>
+    <tr><th>项目</th><th>类型 / 版本</th><th>平台</th><th>许可 / 体量</th><th>说明</th></tr>
+    <tr>
+      <td><b>Happy Harvest</b><br><span class="s">Unity 官方 2D 示例</span></td>
+      <td>农场模拟 / 2022 LTS（中国资源商店为团结 1.9.0+ 版）</td>
+      <td>桌面与移动</td>
+      <td>免费，约 40 MB</td>
+      <td><b>最稳的模拟类入门</b>：URP 2D 光影、Tilemap、骨骼动画、VFX，有配套文章</td>
+    </tr>
+    <tr>
+      <td><b>U3-SDK（Unturned 源码）</b><br><span class="s">SmartlyDressedGames/U3-SDK</span></td>
+      <td>生存沙盒模拟 / 2022.3.62f3</td>
+      <td>Windows / macOS / Linux（仅 PC）</td>
+      <td>自定义 U3 SDK License；约 43 万行 C#</td>
+      <td>约 4.1k star，最完整的真实模拟游戏工程；<b>非商业、仅 PC</b>，需 Steam 安装 Unturned 本体，适合读不适合复用</td>
+    </tr>
+    <tr>
+      <td><b>FarmProject_Demo</b><br><span class="s">jiwu07/FarmProject_Demo</span></td>
+      <td>3D 固定视角农场 / 2022.3.12f1</td>
+      <td>Android 为主，兼容 PC 鼠标</td>
+      <td>需确认（无 LICENSE）</td>
+      <td>新 Input System 同时处理触屏与鼠标，ScriptableObject + NavMesh；体量约 140 MB，0 star</td>
+    </tr>
+    <tr>
+      <td><b>Farm Life Open</b><br><span class="s">Gitee: new-farm-life</span></td>
+      <td>2D 俯视像素农场 / 2022.3.58f1</td>
+      <td>PC（未声明移动端）</td>
+      <td>代码 MIT（美术素材禁止转售）</td>
+      <td>FSM/BT/HTN、天气、商店、战斗、AES 存档；<b>不能直接导入 Unity 6</b></td>
+    </tr>
+    <tr>
+      <td><b>2DFarm（麦田物语）</b><br><span class="s">Hebes/2DFarm</span></td>
+      <td>2D 农场 / 2022.3.7f1</td>
+      <td>PC</td>
+      <td>需确认（无 LICENSE）</td>
+      <td>YooAsset + HybridCLR + UniTask，模块化资源/事件/对象池/存档，适合学工程架构</td>
+    </tr>
+    <tr>
+      <td><b>UnityFarm</b><br><span class="s">zhang12c/UnityFarm</span></td>
+      <td>2D 星露谷风种菜 / 2021.3.20f1c1</td>
+      <td>PC，含 WebGL 构建</td>
+      <td>MIT，约 70 star</td>
+      <td>版本旧一档但许可干净；背包、种植、NPC 对话、多进度存档</td>
+    </tr>
+    <tr>
+      <td><b>PineForest</b><br><span class="s">Finimen/PineForest</span></td>
+      <td>殖民地模拟 / 2022+</td>
+      <td>PC</td>
+      <td>MIT</td>
+      <td>建造、采集、职业、昼夜与天气、存档；0 star，个人项目</td>
+    </tr>
+    <tr>
+      <td><b>GameInc</b><br><span class="s">pierreyoda/GameInc</span></td>
+      <td>游戏工作室经营 / 2022.3.16f1</td>
+      <td>PC</td>
+      <td>需确认</td>
+      <td>自带 JSON 脚本语言，适合看“数据驱动 + 脚本”写法；约 9 star</td>
+    </tr>
+    <tr>
+      <td><b>Sandlife</b><br><span class="s">Asierso/Sandlife</span></td>
+      <td>2D 沙盒建造 / Unity 2022+</td>
+      <td>可导出 Android 或 Windows</td>
+      <td>MIT</td>
+      <td>方块建造与交互；体量小，1 star</td>
+    </tr>
+    <tr>
+      <td><b>Life-in-a-Box</b><br><span class="s">Delunado/Life-in-a-Box</span></td>
+      <td>粒子沙盒 / 2022.3.16f</td>
+      <td>PC</td>
+      <td>MIT</td>
+      <td>多线程粒子模拟，2 star；适合学 Jobs/并行思路</td>
+    </tr>
+    <tr>
+      <td><b>Driving-Trainer</b><br><span class="s">atharva-malik/Driving-Trainer</span></td>
+      <td>驾驶模拟 / 2022.3 LTS</td>
+      <td>Windows</td>
+      <td>需确认</td>
+      <td>物理向驾驶与交规，Input System；beta 阶段</td>
+    </tr>
+    <tr>
+      <td><b>CrazyCar</b><br><span class="s">TastSong/CrazyCar</span></td>
+      <td>联机赛车 / 版本随分支</td>
+      <td>Android / iOS 客户端 + SpringBoot 服务端</td>
+      <td>MIT，约 1.8k star</td>
+      <td>注意：主仓库目前只有文档与优化资料，客户端源码不在仓库里（Release 只给 apk/ipa），别指望直接读源码</td>
+    </tr>
+  </table>
+
+  <div id="plan"></div>
+
+  <footer>配套环境：当前机器只有 2022.3.17f1c1（中国版，仅 Windows 模块）。要补 2022 LTS 的新版本时，在 Hub「安装 Unity 编辑器」窗口点「存档」标签搜索 2022.3.22f1c1；或者直接装正式发行里的 2022.3.62f3c1（同为 2022 LTS，打开 Boss Room 会提示升级，可接受）。两个版本可共存，已装的 2022.3.17 留着不冲突。计划里的编号是学习日序号，不绑定日期。</footer>
+</div>
+
+<script>
+const plan = [
+  { name: '阶段 0 · 把仓库跑起来（Day 1–5）',
+    desc: '目标只有一个：在你能改、能双端出包之前，不碰任何一行核心代码。',
+    days: [
+      [1, '环境补齐', '装 2022 LTS：Hub「安装 Unity 编辑器」窗口只有「正式发行」会列出最新 LTS（现为 2022.3.62f3c1），要找 2022.3.22f1c1 请点窗口顶部的「存档」标签再搜索；直接装 2022.3.62f3c1 也可以（同一 LTS 分支，工程打开时会提示升级）。勾选 Android Build Support（含 SDK/NDK/JDK）与 IL2CPP；同时安装 Git LFS（当前机器 git 没有 lfs 子命令）。'],
+      [2, '克隆并锁定版本', 'git lfs install → clone 仓库 → git checkout v2.5.0（别停在 main，那是 Unity 6）；确认 Assets 里的贴图/模型不是 1KB 的 LFS 指针。'],
+      [3, '首次打开与跑通', '用 Day 1 装好的 2022 LTS（2022.3.22f1c1 优先，2022.3.62f3c1 亦可）打开工程，等首次全量导入；打开 Project/Startup 场景点 Play，能进主菜单即可。把控制台报错记成清单。'],
+      [4, '本地双开联机', 'Build 一个 Windows 可执行文件，开两个实例分别 Host / Join（同一台机用 127.0.0.1 直连或换 Profile）；对照 README 的 Direct IP / 端口转发说明，确认不依赖 UGS 也能玩。'],
+      [5, '打通 Android', '打一个 APK 装到真机（或模拟器）；记录双端差异：画面比例、触屏操作、帧率。到这一步“双端”就算真的成立。']
+    ]},
+  { name: '阶段 0.5 · C# 补课：10 天补到能读懂 Boss Room（Day 6–15）',
+    desc: '不啃语法书，按 Boss Room 里真实用到的 C# 特性倒着排：每天 1 个特性 + 1 段 30–60 行自己写的小程序 + 1 处项目里的真实用例。本机已有 .NET 8 SDK，用 dotnet new console 练，不用开 Unity。标「可跳过」的天如果已经会，直接跳。',
+    days: [
+      [6, '类型、值与引用', 'class 和 struct 的区别：赋值、传参时谁被复制。对照 NetworkGuid 与 ActionRequestData 这两个 struct，看项目为什么把它们做成值类型（网络序列化、避免 GC）。动手：dotnet new console 写 30 行，证明「改 struct 副本不影响原值，改 class 副本会影响」。', 'C# · 必做'],
+      [7, '类、继承、抽象类、virtual/override', '读 Gameplay/Action/Action.cs 前 150 行：abstract class Action : ScriptableObject，OnStart/OnUpdate 是 abstract，其余是 virtual 钩子。动手：写一个 abstract 基类 + 2 个子类，各 override 3 个钩子，打印调用顺序。', 'C# · 必做'],
+      [8, '接口与多态', '读 IDamageable / ITargetable / IDisposable 三个接口，再看 DamageReceiver 怎么只依赖接口、不依赖具体角色类。动手：写 IUnit 接口 + 2 个实现，用 IUnit[] 循环调用，体会「面向接口不面向具体类」。', 'C# · 必做'],
+      [9, '泛型与集合', '读 Infrastructure/PubSub/IMessageChannel.cs 与 MessageChannel.cs：泛型接口 IMessageChannel<T>、List<Action<T>>、Dictionary<Action<T>, bool> 待处理队列。动手：合上源码手写一个 50 行的 MiniMessageChannel<T>（Subscribe / Publish / Unsubscribe）。', 'C# · 必做'],
+      [10, '委托、lambda 与闭包', '读 Infrastructure/UpdateRunner.cs 的 Subscribe(Action<float>)：注意它为什么拒绝局部函数和匿名函数（闭包退订不了）。再看 GameEvent 与 UnityEvent 的订阅方式。动手：写一个事件订阅 demo，故意用 lambda 订阅再退订失败，把坑记下来。', 'C# · 必做'],
+      [11, '协程 vs async/await', 'ConnectionMethod.cs 里 async Task、Task<(bool, bool)> 元组返回；StartingHostState 的 async void；项目里 StartCoroutine 用在哪（ClientReconnectingState、EnemyPortal）。动手：写一个带 try/catch/finally 的 async 方法，说清为什么 async void 只该用在事件入口。', 'C# · 必做'],
+      [12, '枚举、switch 与扩展方法', 'ConnectionManager / ActionLogic / BlockingModeType / MovementStatus 这些 enum 怎么驱动分支；NetworkGuidExtensions 的 this Guid 扩展方法。动手：给 int 写一个 Clamp 扩展方法；把一段 if-else 链改写成 switch 表达式。', 'C# · 可跳过'],
+      [13, '特性、序列化与 ScriptableObject', 'ActionConfig 为什么是 [Serializable] 普通类，而 Action 是 ScriptableObject；[Tooltip]、[SerializeField] 与 Unity 序列化规则（public 字段/属性才进 Inspector）。动手：写一个 [Serializable] 配置类 + 一个 ScriptableObject 资产，在 Inspector 里填出来。', 'C# · 必做'],
+      [14, '调试器：断点、单步、调用栈', '在 Rider/VS 里给 ClientInputSender 和 ServerCharacter 打断点，单步走一次「按键 → 移动」；试一次条件断点；看懂控制台报错栈。产出：截一张调用栈图，记下 3 个关键断点位置——直接为阶段 1 的 Day 24 铺路。', 'C# · 必做'],
+      [15, '综合小练习 + C# 阶段复盘', '用前面学的写一个 200 行内的「回合制战斗模拟」：IUnit 接口、abstract Unit 基类、enum 状态、泛型 EventBus<T>、async 延时一回合。产出：可运行代码 + 一张「C# 特性 → Boss Room 文件」对照表，贴在阶段 1 笔记首页。', 'C# · 必做']
+    ]},
+  { name: '阶段 1 · 拆开看：把 Boss Room 读薄（Day 16–35）',
+    desc: '20 天只做一件事：读懂官方怎么组织一个完整游戏。每天产出是一张图或半页笔记，不是“看过了”。标题旁的标签是这一天的 C# 锚点，卡住就回阶段 0.5 对应那天。',
+    days: [
+      [16, '目录地图', '把 Assets 下 BossRoom 的分层（脚本 Shared / Client / Server、Prefabs、Scenes、Art）画成一张地图；重点看客户端与服务端为什么要物理拆目录。'],
+      [17, '启动入口', '从 Startup 场景追到 ApplicationController，理清初始化顺序：服务注册 → 场景加载 → UI 显示。写 5 行摘要。', 'C# 锚点 · 接口与依赖'],
+      [18, '游戏流程状态机', '找出主菜单 / 角色选择 / 局内 / 结算对应的状态与切换条件，画成状态转移图。', 'C# 锚点 · 枚举 + 状态模式'],
+      [19, '连接流程', '读 ConnectionManager：Host、Client 与 Direct IP 三条路径分别做什么；画出连接时序（UI → 审批 → 进场景）。', 'C# 锚点 · async/await'],
+      [20, '连接状态与断线原因', '读连接状态机与 DisconnectReason 枚举；找出客户端、服务端各自的 GameNetPortal 各管什么。', 'C# 锚点 · 抽象类/virtual'],
+      [21, '认证与 Profile', '看 Authentication 与 ProfileManager：为什么本地双开必须用不同 Profile；记下同一设备多实例这个坑。'],
+      [22, '角色选择与同步 UI', '读 CharSelect 场景：LobbyPlayerState 用 NetworkList 同步了什么，UI 如何订阅变化。', 'C# 锚点 · 泛型/集合'],
+      [23, '玩家对象结构', '追一遍玩家生成链路：NetworkObject 生成 → 模型挂载 → 相机绑定（Cinemachine）。'],
+      [24, '输入到移动', '从 ClientInputSender 追到 ServerCharacter 的移动执行；这是客户端输入、服务端执行的最小闭环。用 Day 14 学的断点单步走一遍。', 'C# 锚点 · 调试器断点'],
+      [25, '技能与动作系统', '读 Action 抽象与 ActionInput；重点理解 AnticipateActionClient 的客户端预演和服务器确认怎么配合（延迟遮蔽）。', 'C# 锚点 · 抽象类/override'],
+      [26, '生命值与伤害', 'NetworkVariable 同步血量，受击/死亡的同步与表现；注意数值在服务端、表现在客户端的分工。', 'C# 锚点 · 接口多态'],
+      [27, '敌人 AI', '读 AI 的状态机（待机/追击/攻击）与服务端动画处理；思考如果改成单机，哪些可以简化。', 'C# 锚点 · 枚举/状态机'],
+      [28, '场景与机关', 'Dungeon 场景结构，门、机关、传送门这类静态对象的状态如何同步；顺带看场景加载与进度条实现。'],
+      [29, '对象池', '读 NetworkObjectPool：对象怎么预热、回收、重设状态；对比你 3 年前手写的池，写下 3 点不一样。', 'C# 锚点 · 泛型/Dictionary'],
+      [30, '网络调试工具', '打开 RNSM（网络统计面板）与 NetworkSimulator，人为加延迟和丢包，观察预演与回滚表现并记笔记。'],
+      [31, '表现层与逻辑层', '看 NetworkAnimator 与客户端表现脚本：动画、特效、音效为什么放在客户端播放，服务器只管状态。'],
+      [32, '画面与相机', '看 URP Asset、后处理 Volume、Cinemachine 配置；记录一个可以直接抄到自己项目的相机参数组合。'],
+      [33, 'UI 结构', '梳理主菜单、HUD、结算的 UGUI 层级与脚本绑定方式；对比你以前的 UI 习惯。'],
+      [34, '依赖清单', '把 Packages/manifest.json 逐个查一遍并写中文注释：NGO、Transport、Services、Cinemachine、URP、ParrelSync 各自干什么。'],
+      [35, '阶段复盘', '把 Day 16–34 的图合成一页 Boss Room 架构速查；写下你最想改的 3 个点，作为下一阶段的选题。']
+    ]},
+  { name: '阶段 2 · 动手改：从改一行到改一个功能（Day 36–50）',
+    desc: '15 天做改造练习。每次改完都要双端打包验证，强迫自己走完真实工作流。',
+    days: [
+      [36, '建自己的分支', '基于 v2.5.0 开新分支或个人仓库，写清基线状态；以后每改一处都有 commit 可回退。'],
+      [37, '改数值', '调角色血量、伤害、技能冷却，Play 比较手感差异；理解哪些数值改服务端才有效。'],
+      [38, '做一个自己的技能', '复制一个现有 Action 改成自己的技能（改参数与表现），注册到角色技能列表并能在游戏里放出来。'],
+      [39, '加一个敌人变体', '复制一个敌人预制体改属性与外观，接入生成配置；观察它是否自动被同步与表现。'],
+      [40, '改 UI', '加一个自己的界面（比如结算页多一行统计），练一遍 UGUI 布局与数据绑定。'],
+      [41, '改场景', '复制或改一块关卡布局（门、通道、刷怪点），确认流程还能走通。'],
+      [42, '断线与重连', '找一处断线提示或重连逻辑做小改动，理解断线原因是怎么传到 UI 的。'],
+      [43, 'Windows 打包复盘', '调一次构建参数（IL2CPP 或 Mono、压缩方式），记录日志位置与崩溃排查方法。'],
+      [44, 'Android 适配', '打 APK：IL2CPP + ARM64、屏幕适配；若项目没有触屏摇杆，就自己加一个简易虚拟摇杆。'],
+      [45, '双端联调', 'PC 当主机、手机当客户端，同一局域网直连 IP 联机；把遇到的问题和解决办法记成清单。'],
+      [46, '看性能', '在 Android 上跑 Profiler，看帧率与 DrawCall，找到最热的一个点（灯光、后处理、粒子）并改掉它。'],
+      [47, '剥离 UGS（可选）', '试着只用直连路径跑，标出哪些代码是 UGS 专属，理解服务层可替换这件事。'],
+      [48, '按规范重构一个脚本', '挑一个脚本按你以前团队的规范重写命名与注释，写清为什么这样改。'],
+      [49, '整理提交', '把改造拆成 5–8 个语义化 commit，写一份 CHANGELOG，让别人能看懂你改了什么。'],
+      [50, '阶段复盘', '写三栏笔记：我能改的部分 / 我还没看懂的部分 / 想自己做的东西（为下一阶段选题）。']
+    ]},
+  { name: '阶段 3 · 自己做一个能双端跑的小项目（Day 51–65）',
+    desc: '用 15 天把学到的东西落地成自己的作品。范围务必小：一关、两种敌人、一套 UI，能双端出包即可。',
+    days: [
+      [51, '立项', '一页设计文档：核心循环、操作方式、范围边界、明确不做的事；联机版还是单机版二选一。'],
+      [52, '搭工程', '新建 2022.3 URP 工程（或裁剪版模板），配 Git、Input System、目录规范、URP 设置。'],
+      [53, '玩家控制', '用 Input System 做移动、攻击、翻滚；练手感（加速度、跳跃或闪避缓冲）。'],
+      [54, '战斗核心', '攻击判定、受击、无敌帧、击退；数值用 ScriptableObject 配置。'],
+      [55, '敌人', '一个带状态机的敌人（巡逻/追击/攻击/死亡）加简单的波次生成。'],
+      [56, '关卡', '一个可走通的小关卡：出生点、检查点、终点或胜利条件。'],
+      [57, 'UI', '主菜单、暂停、HUD、结算；适配横竖屏与安全区。'],
+      [58, '存档', '最高分或进度存 JSON 到 persistentDataPath，带版本字段与读取失败兜底。'],
+      [59, '音频与反馈', 'BGM、命中音、受击特效、镜头抖动、顿帧，凑齐一整套打击感反馈。'],
+      [60, '加一点联机（可选）', '若选联机版：接 NGO，用 NetworkVariable 同步一个玩家或敌人；不联机就做本地双人或本地排行榜。'],
+      [61, '打磨', '动画过渡、粒子、UI 动效、过场；修掉最扎眼的 3 个视觉问题。'],
+      [62, '修 bug 日', '列 bug 清单逐个消灭；删调试代码与无用资源。'],
+      [63, '双端打包', 'Windows 与 Android 各出一版，跑通完整流程（含退出重进、存档读取）。'],
+      [64, '性能体检', 'Profiler 跑完整流程，看帧率、GC、内存峰值，优化最热的 2 个点。'],
+      [65, '发布材料', '录 30 秒演示、截 3 张图、写 README（玩法/操作/技术点/已知问题）、归档构建物。']
+    ]},
+  { name: '阶段 4 · 复盘与求职收尾（Day 66–70）',
+    desc: '把“我读过官方工程”变成“我能讲清楚为什么这样做”的面试素材。',
+    days: [
+      [66, '对比复盘', '做一张表：Boss Room 的做法对比我自己的实现（网络、架构、资源、UI），写清取舍理由。'],
+      [67, '仓库与文档', '补 README、架构图、关键类注释；提交历史整理干净。'],
+      [68, '简历与作品页', '用 STAR 写项目经历，技能清单对齐目标 JD（Unity 2022 LTS、URP、NGO、双端打包）。'],
+      [69, '面试高频题', '生命周期、协程与异步、GC 与对象池、RPC 与 NetworkVariable、连接状态机、DrawCall 合批、PC 与手机差异。'],
+      [70, '结业与下一步', '整理 70 天笔记，定下一个方向：渲染与 Shader、热更新（HybridCLR）、小游戏或团结引擎、服务端。']
+    ]}
+];
+
+const planEl = document.getElementById('plan');
+const ids = [];
+
+plan.forEach(phase => {
+  const h = document.createElement('h2');
+  h.textContent = phase.name;
+  planEl.appendChild(h);
+  const d = document.createElement('p');
+  d.className = 'ph-desc';
+  d.textContent = phase.desc;
+  planEl.appendChild(d);
+  phase.days.forEach(([n, title, task, tag]) => {
+    const row = document.createElement('label');
+    row.className = 'day';
+    row.innerHTML =
+      '<input type="checkbox" data-day="' + n + '">' +
+      '<span class="dnum">Day ' + n + '</span>' +
+      '<span class="body"><span class="t">' + title + '</span>' +
+      (tag ? ' <span class="tag">' + tag + '</span>' : '') +
+      '<br><span class="s">' + task + '</span></span>';
+    planEl.appendChild(row);
+    ids.push(n);
+  });
+});
+
+const KEY = 'unity60repo';
+let state = {};
+try { state = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { state = {}; }
+// v1 -> v2：阶段 0.5 插入了 10 天，原 Day 6–60 顺延为 Day 16–70，旧勾选自动迁移
+if (state && !state._v) {
+  const migrated = { _v: 2 };
+  Object.keys(state).forEach(k => {
+    if (k === '_v') return;
+    const n = parseInt(k, 10);
+    if (!isFinite(n)) return;
+    migrated[n <= 5 ? n : n + 10] = state[k];
+  });
+  state = migrated;
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function paint() {
+  let done = 0;
+  planEl.querySelectorAll('input[type=checkbox]').forEach(cb => {
+    const on = !!state[cb.dataset.day];
+    cb.checked = on;
+    cb.closest('.day').classList.toggle('done', on);
+    if (on) done++;
+  });
+  document.getElementById('count').textContent = done + ' / ' + ids.length;
+  document.getElementById('fill').style.width = (done / ids.length * 100) + '%';
+}
+
+planEl.addEventListener('change', e => {
+  if (e.target.matches('input[type=checkbox]')) {
+    state[e.target.dataset.day] = e.target.checked;
+    localStorage.setItem(KEY, JSON.stringify(state));
+    paint();
+  }
+});
+
+document.getElementById('reset').addEventListener('click', () => {
+  if (confirm('确定清空全部 70 天进度？')) {
+    state = { _v: 2 };
+    localStorage.removeItem(KEY);
+    paint();
+  }
+});
+
+paint();
+</script>
+</body>
+</html>
