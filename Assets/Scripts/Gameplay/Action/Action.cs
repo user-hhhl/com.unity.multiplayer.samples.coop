@@ -10,39 +10,39 @@ using BlockingMode = Unity.BossRoom.Gameplay.Actions.BlockingModeType;
 namespace Unity.BossRoom.Gameplay.Actions
 {
     /// <summary>
-    /// The abstract parent class that all Actions derive from.
+    /// 所有 Action（动作 / 技能）都继承自这个抽象父类。
     /// </summary>
     /// <remarks>
-    /// The Action System is a generalized mechanism for Characters to "do stuff" in a networked way. Actions
-    /// include everything from your basic character attack, to a fancy skill like the Archer's Volley Shot, but also
-    /// include more mundane things like pulling a lever.
-    /// For every ActionLogic enum, there will be one specialization of this class.
-    /// There is only ever one active Action (also called the "blocking" action) at a time on a character, but multiple
-    /// Actions may exist at once, with subsequent Actions pending behind the currently active one, and possibly
-    /// "non-blocking" actions running in the background. See ActionPlayer.cs
+    /// Action 系统是一个通用机制，让角色能够以“联网同步”的方式“做事情”。Action 包括从最基础的普通攻击，
+    /// 到弓箭手“齐射”这种花哨技能，甚至包括拉杆这类普通交互。
+    /// 每个 ActionLogic 枚举值都对应本类的一个具体子类。
+    /// 一个角色同一时间只会有一个激活的 Action（也叫“阻塞中”的 Action），但可以同时存在多个 Action：
+    /// 后续的 Action 排在当前 Action 后面等待，另外还可能有“非阻塞”的 Action 在后台运行。详见 ActionPlayer.cs。
     ///
-    /// The flow for Actions is:
-    /// Initially: Start()
-    /// Every frame: ShouldBecomeNonBlocking() (only if Action is blocking), then Update()
-    /// On shutdown: End() or Cancel()
-    /// After shutdown: ChainIntoNewAction()    (only if Action was blocking, and only if End() was called, not Cancel())
+    /// Action 的生命周期流程：
+    /// 初始：Start()
+    /// 每帧：ShouldBecomeNonBlocking()（仅当 Action 处于阻塞状态时调用），然后 Update()
+    /// 结束时：End() 或 Cancel()
+    /// 结束之后：ChainIntoNewAction()（仅当 Action 是阻塞的，且是调用 End() 结束而不是 Cancel() 时才调用）
     ///
-    /// Note also that if Start() returns false, no other functions are called on the Action, not even End().
+    /// 注意：如果 Start() 返回 false，则不会再对这个 Action 调用任何其他函数，连 End() 都不会调用。
     ///
-    /// This Action system has not been designed to be generic and extractable to be reused in other projects - keep that in mind when reading through this code.
-    /// A better action system would need to be more accessible and customizable by game designers and allow more design emergence. It'd have ways to define smaller atomic action steps and have a generic way to define and access character data. It would also need to be more performant, as actions would scale with your number of characters and concurrent actions.
+    /// 这套 Action 系统并没有设计成通用、可提取给其他项目复用的形式——阅读代码时请记住这一点。
+    /// 一个更好的 Action 系统应该对游戏策划更友好、更易定制，并允许更多玩法“涌现”；它应该能定义更小的原子化步骤、
+    /// 有通用方式读写角色数据，性能也应该更好（因为 Action 数量会随角色数和同时进行的动作数增长）。
     /// </remarks>
     public abstract class Action : ScriptableObject
     {
         /// <summary>
-        /// An index into the GameDataSource array of action prototypes. Set at runtime by GameDataSource class.  If action is not itself a prototype - will contain the action id of the prototype reference.
-        /// This field is used to identify actions in a way that can be sent over the network.
+        /// GameDataSource 中动作原型数组的下标。由 GameDataSource 类在运行时设置。
+        /// 如果当前 Action 本身不是原型，则保存它引用的原型的动作 ID。
+        /// 这个字段用于以一种能通过网络发送的方式标识 Action。
         /// </summary>
         [NonSerialized]
         public ActionID ActionID;
 
         /// <summary>
-        /// The default hit react animation; several different ActionFXs make use of this.
+        /// 默认的受击反应动画；多个不同的 ActionFX 都会用到它。
         /// </summary>
         public const string k_DefaultHitReact = "HitReact1";
 
@@ -50,22 +50,22 @@ namespace Unity.BossRoom.Gameplay.Actions
         protected ActionRequestData m_Data;
 
         /// <summary>
-        /// Time when this Action was started (from Time.time) in seconds. Set by the ActionPlayer or ActionVisualization.
+        /// 该 Action 启动的时间（取自 Time.time，单位秒）。由 ActionPlayer 或 ActionVisualization 设置。
         /// </summary>
         public float TimeStarted { get; set; }
 
         /// <summary>
-        /// How long the Action has been running (since its Start was called)--in seconds, measured via Time.time.
+        /// 该 Action 已经运行了多久（从 Start 被调用算起）——单位秒，通过 Time.time 计算。
         /// </summary>
         public float TimeRunning { get { return (Time.time - TimeStarted); } }
 
         /// <summary>
-        /// RequestData we were instantiated with. Value should be treated as readonly.
+        /// 创建本 Action 时传入的请求数据。应当把它视为只读。
         /// </summary>
         public ref ActionRequestData Data => ref m_Data;
 
         /// <summary>
-        /// Data Description for this action.
+        /// 该动作的数据描述（配置）。
         /// </summary>
         public ActionConfig Config;
 
@@ -74,8 +74,8 @@ namespace Unity.BossRoom.Gameplay.Actions
         public bool IsGeneralTargetAction => ActionID == GameDataSource.Instance.GeneralTargetActionPrototype.ActionID;
 
         /// <summary>
-        /// Constructor. The "data" parameter should not be retained after passing in to this method, because we take ownership of its internal memory.
-        /// Needs to be called by the ActionFactory.
+        /// 初始化。传入的 data 参数在此方法之后不应再被保留，因为本方法会接管它内部的内存。
+        /// 必须由 ActionFactory 调用。
         /// </summary>
         public void Initialize(ref ActionRequestData data)
         {
@@ -84,7 +84,7 @@ namespace Unity.BossRoom.Gameplay.Actions
         }
 
         /// <summary>
-        /// This function resets the action before returning it to the pool
+        /// 在把 Action 归还对象池之前重置它。
         /// </summary>
         public virtual void Reset()
         {
@@ -94,29 +94,29 @@ namespace Unity.BossRoom.Gameplay.Actions
         }
 
         /// <summary>
-        /// Called when the Action starts actually playing (which may be after it is created, because of queueing).
+        /// 当 Action 真正开始播放时调用（可能由于排队，实际开始时间晚于创建时间）。
         /// </summary>
-        /// <returns>false if the action decided it doesn't want to run after all, true otherwise. </returns>
+        /// <returns>如果 Action 最终决定不运行则返回 false，否则返回 true。</returns>
         public abstract bool OnStart(ServerCharacter serverCharacter);
 
 
         /// <summary>
-        /// Called each frame while the action is running.
+        /// Action 运行期间每帧调用。
         /// </summary>
-        /// <returns>true to keep running, false to stop. The Action will stop by default when its duration expires, if it has a duration set. </returns>
+        /// <returns>返回 true 继续运行，返回 false 停止。如果配置了持续时间，Action 默认会在持续时间到期时停止。</returns>
         public abstract bool OnUpdate(ServerCharacter clientCharacter);
 
         /// <summary>
-        /// Called each frame (before OnUpdate()) for the active ("blocking") Action, asking if it should become a background Action.
+        /// 每帧（在 OnUpdate() 之前）对当前激活（“阻塞中”）的 Action 调用，询问它是否应该转为后台 Action。
         /// </summary>
-        /// <returns>true to become a non-blocking Action, false to remain a blocking Action</returns>
+        /// <returns>返回 true 转为非阻塞 Action，返回 false 保持阻塞状态。</returns>
         public virtual bool ShouldBecomeNonBlocking()
         {
             return Config.BlockingMode == BlockingModeType.OnlyDuringExecTime ? TimeRunning >= Config.ExecTimeSeconds : false;
         }
 
         /// <summary>
-        /// Called when the Action ends naturally. By default just calls Cancel()
+        /// 当 Action 自然结束时调用。默认只是调用 Cancel()。
         /// </summary>
         public virtual void End(ServerCharacter serverCharacter)
         {
@@ -124,24 +124,23 @@ namespace Unity.BossRoom.Gameplay.Actions
         }
 
         /// <summary>
-        /// This will get called when the Action gets canceled. The Action should clean up any ongoing effects at this point.
-        /// (e.g. an Action that involves moving should cancel the current active move).
+        /// 当 Action 被取消时调用。Action 应在此处清理所有仍在进行中的效果
+        /// （例如：一个涉及移动的 Action 应当取消当前正在生效的移动）。
         /// </summary>
         public virtual void Cancel(ServerCharacter serverCharacter) { }
 
         /// <summary>
-        /// Called *AFTER* End(). At this point, the Action has ended, meaning its Update() etc. functions will never be
-        /// called again. If the Action wants to immediately segue into a different Action, it can do so here. The new
-        /// Action will take effect in the next Update().
+        /// 在 End() *之后* 调用。此时 Action 已经结束，意味着它的 Update() 等函数不会再被调用。
+        /// 如果该 Action 想立刻衔接另一个 Action，可以在这里完成。新的 Action 将在下一次 Update() 时生效。
         ///
-        /// Note that this is not called on prematurely cancelled Actions, only on ones that have their End() called.
+        /// 注意：被提前取消（Cancel）的 Action 不会调用此方法，只有正常调用 End() 的才会。
         /// </summary>
-        /// <param name="newAction">the new Action to immediately transition to</param>
-        /// <returns>true if there's a new action, false otherwise</returns>
+        /// <param name="newAction">要立刻切换过去的新 Action</param>
+        /// <returns>如果有新 Action 则返回 true，否则返回 false</returns>
         public virtual bool ChainIntoNewAction(ref ActionRequestData newAction) { return false; }
 
         /// <summary>
-        /// Called on the active ("blocking") Action when this character collides with another.
+        /// 当前激活（“阻塞中”）的 Action 在角色发生碰撞时调用。
         /// </summary>
         /// <param name="serverCharacter"></param>
         /// <param name="collision"></param>
@@ -149,29 +148,27 @@ namespace Unity.BossRoom.Gameplay.Actions
 
         public enum BuffableValue
         {
-            PercentHealingReceived, // unbuffed value is 1.0. Reducing to 0 would mean "no healing". 2 would mean "double healing"
-            PercentDamageReceived,  // unbuffed value is 1.0. Reducing to 0 would mean "no damage". 2 would mean "double damage"
-            ChanceToStunTramplers,  // unbuffed value is 0. If > 0, is the chance that someone trampling this character becomes stunned
+            PercentHealingReceived, // 未受增益时的值为 1.0。降到 0 表示“不受到治疗”，2 表示“治疗量翻倍”
+            PercentDamageReceived,  // 未受增益时的值为 1.0。降到 0 表示“不受伤害”，2 表示“伤害翻倍”
+            ChanceToStunTramplers,  // 未受增益时的值为 0。若大于 0，表示踩踏该角色的人被眩晕的概率
         }
 
         /// <summary>
-        /// Called on all active Actions to give them a chance to alter the outcome of a gameplay calculation. Note
-        /// that this is used for both "buffs" (positive gameplay benefits) and "debuffs" (gameplay penalties).
+        /// 对所有激活中的 Action 调用，让它们有机会修改某项玩法计算的结果。
+        /// 注意：这个机制同时用于“增益（buff）”和“减益（debuff）”。
         /// </summary>
         /// <remarks>
-        /// In a more complex game with lots of buffs and debuffs, this function might be replaced by a separate
-        /// BuffRegistry component. This would let you add fancier features, such as defining which effects
-        /// "stack" with other ones, and could provide a UI that lists which are affecting each character
-        /// and for how long.
+        /// 在更复杂的、有大量增益/减益的游戏中，这个函数可能会被一个独立的 BuffRegistry 组件取代，
+        /// 这样可以支持更花哨的特性（比如定义哪些效果可以“叠加”），还能提供一个 UI 列出当前影响角色的效果及其剩余时间。
         /// </remarks>
-        /// <param name="buffType">Which gameplay variable being calculated</param>
-        /// <param name="orgValue">The original ("un-buffed") value</param>
-        /// <param name="buffedValue">The final ("buffed") value</param>
+        /// <param name="buffType">正在计算的是哪种玩法变量</param>
+        /// <param name="orgValue">原始（未受增益影响）的值</param>
+        /// <param name="buffedValue">最终（受增益影响后）的值</param>
         public virtual void BuffValue(BuffableValue buffType, ref float buffedValue) { }
 
         /// <summary>
-        /// Static utility function that returns the default ("un-buffed") value for a BuffableValue.
-        /// (This just ensures that there's one place for all these constants.)
+        /// 静态工具函数：返回某个 BuffableValue 的默认（“未受增益”）值。
+        /// （这样做只是为了把所有常量集中在一个地方。）
         /// </summary>
         public static float GetUnbuffedValue(Action.BuffableValue buffType)
         {
@@ -189,14 +186,14 @@ namespace Unity.BossRoom.Gameplay.Actions
             AttackedByEnemy,
             Healed,
             StoppedChargingUp,
-            UsingAttackAction, // called immediately before we perform the attack Action
+            UsingAttackAction, // 在执行攻击 Action 之前的一瞬间调用
         }
 
         /// <summary>
-        /// Called on active Actions to let them know when a notable gameplay event happens.
+        /// 对激活中的 Action 调用，通知它们发生了某个值得注意的玩法事件。
         /// </summary>
         /// <remarks>
-        /// When a GameplayActivity of AttackedByEnemy or Healed happens, OnGameplayAction() is called BEFORE BuffValue() is called.
+        /// 当发生 AttackedByEnemy 或 Healed 这类 GameplayActivity 时，OnGameplayAction() 会在 BuffValue() 之前调用。
         /// </remarks>
         /// <param name="serverCharacter"></param>
         /// <param name="activityType"></param>
@@ -205,20 +202,20 @@ namespace Unity.BossRoom.Gameplay.Actions
 
 
         /// <summary>
-        /// True if this actionFX began running immediately, prior to getting a confirmation from the server.
+        /// 如果该 ActionFX 是在收到服务器确认之前就立刻开始运行的，则为 true。
         /// </summary>
         public bool AnticipatedClient { get; protected set; }
 
         /// <summary>
-        /// Starts the ActionFX. Derived classes may return false if they wish to end immediately without their Update being called.
+        /// 启动 ActionFX（客户端表现）。派生类如果希望立即结束且不调用自己的 Update，可以返回 false。
         /// </summary>
         /// <remarks>
-        /// Derived class should be sure to call base.OnStart() in their implementation, but note that this resets "Anticipated" to false.
+        /// 派生类在自己的实现中一定要调用 base.OnStart()，但注意这会把 “Anticipated” 重置为 false。
         /// </remarks>
-        /// <returns>true to play, false to be immediately cleaned up.</returns>
+        /// <returns>返回 true 表示播放，返回 false 表示立刻清理掉。</returns>
         public virtual bool OnStartClient(ClientCharacter clientCharacter)
         {
-            AnticipatedClient = false; //once you start for real you are no longer an anticipated action.
+            AnticipatedClient = false; // 一旦真正开始（收到服务器确认），就不再是“预演”的 Action 了
             TimeStarted = UnityEngine.Time.time;
             return true;
         }
@@ -228,10 +225,9 @@ namespace Unity.BossRoom.Gameplay.Actions
             return ActionConclusion.Continue;
         }
         /// <summary>
-        /// End is always called when the ActionFX finishes playing. This is a good place for derived classes to put
-        /// wrap-up logic (perhaps playing the "puff of smoke" that rises when a persistent fire AOE goes away). Derived
-        /// classes should aren't required to call base.End(); by default, the method just calls 'Cancel', to handle the
-        /// common case where Cancel and End do the same thing.
+        /// 当 ActionFX 播放结束时一定会调用 End。这里适合派生类放置收尾逻辑
+        /// （比如一个持续存在的火焰 AOE 消失时播放“一阵烟”）。派生类不强制调用 base.End()；
+        /// 默认实现只是调用 'Cancel'，用来处理 Cancel 和 End 行为相同的常见情况。
         /// </summary>
         public virtual void EndClient(ClientCharacter clientCharacter)
         {
@@ -239,27 +235,26 @@ namespace Unity.BossRoom.Gameplay.Actions
         }
 
         /// <summary>
-        /// Cancel is called when an ActionFX is interrupted prematurely. It is kept logically distinct from End to allow
-        /// for the possibility that an Action might want to play something different if it is interrupted, rather than
-        /// completing. For example, a "ChargeShot" action might want to emit a projectile object in its End method, but
-        /// instead play a "Stagger" animation in its Cancel method.
+        /// 当 ActionFX 被提前打断时调用 Cancel。它和 End 在逻辑上保持区分，是为了允许 Action 在被中断时
+        /// 播放与正常完成时不同的表现。例如一个“蓄力射击”Action 可能在 End 里发射投射物，
+        /// 而在 Cancel 里改为播放“踉跄”动画。
         /// </summary>
         public virtual void CancelClient(ClientCharacter clientCharacter) { }
 
         /// <summary>
-        /// Should this ActionFX be created anticipatively on the owning client?
+        /// 这个 ActionFX 是否应该在拥有它的客户端上“预演”创建？
         /// </summary>
-        /// <param name="clientCharacter">The ActionVisualization that would be playing this ActionFX.</param>
-        /// <param name="data">The request being sent to the server</param>
-        /// <returns>If true ActionVisualization should pre-emptively create the ActionFX on the owning client, before hearing back from the server.</returns>
+        /// <param name="clientCharacter">将播放该 ActionFX 的 ActionVisualization。</param>
+        /// <param name="data">正发往服务器的请求数据</param>
+        /// <returns>返回 true 表示 ActionVisualization 应在收到服务器回应之前，先在拥有者客户端上抢先创建 ActionFX。</returns>
         public static bool ShouldClientAnticipate(ClientCharacter clientCharacter, ref ActionRequestData data)
         {
             if (!clientCharacter.CanPerformActions) { return false; }
 
             var actionDescription = GameDataSource.Instance.GetActionPrototypeByID(data.ActionID).Config;
 
-            //for actions with ShouldClose set, we check our range locally. If we are out of range, we shouldn't anticipate, as we will
-            //need to execute a ChaseAction (synthesized on the server) prior to actually playing the skill.
+            // 对于设置了 ShouldClose 的动作，我们在本地检查距离。如果超出距离，就不应该预演，
+            // 因为真正播放技能之前，需要先执行一个（由服务器合成的）ChaseAction（追击动作）。
             bool isTargetEligible = true;
             if (data.ShouldClose == true)
             {
@@ -271,43 +266,42 @@ namespace Unity.BossRoom.Gameplay.Actions
                 }
             }
 
-            //at present all Actionts anticipate except for the Target action, which runs a single instance on the client and is
-            //responsible for action anticipation on its own.
+            // 目前除了 Target 动作外，所有 Action 都会预演；Target 动作在客户端只运行一个实例，
+            // 由它自己负责动作预演。
             return isTargetEligible && actionDescription.Logic != ActionLogic.Target;
         }
 
         /// <summary>
-        /// Called when the visualization receives an animation event.
+        /// 当表现层收到动画事件时调用。
         /// </summary>
         public virtual void OnAnimEventClient(ClientCharacter clientCharacter, string id) { }
 
         /// <summary>
-        /// Called when this action has finished "charging up". (Which is only meaningful for a
-        /// few types of actions -- it is not called for other actions.)
+        /// 当该动作“蓄力”完成时调用。（只有少数几类动作有意义——其他动作不会调用。）
         /// </summary>
         /// <param name="finalChargeUpPercentage"></param>
         public virtual void OnStoppedChargingUpClient(ClientCharacter clientCharacter, float finalChargeUpPercentage) { }
 
         /// <summary>
-        /// Utility function that instantiates all the graphics in the Spawns list.
-        /// If parentToOrigin is true, the new graphics are parented to the origin Transform.
-        /// If false, they are positioned/oriented the same way but are not parented.
+        /// 工具函数：实例化 Spawns 列表中的所有特效图形。
+        /// 如果 parentToOrigin 为 true，新图形会挂在 origin Transform 下作为子物体。
+        /// 如果为 false，它们的位置/朝向相同，但不建立父子关系。
         /// </summary>
         protected List<SpecialFXGraphic> InstantiateSpecialFXGraphics(Transform origin, bool parentToOrigin)
         {
             var returnList = new List<SpecialFXGraphic>();
             foreach (var prefab in Config.Spawns)
             {
-                if (!prefab) { continue; } // skip blank entries in our prefab list
+                if (!prefab) { continue; } // 跳过 prefab 列表中的空项
                 returnList.Add(InstantiateSpecialFXGraphic(prefab, origin, parentToOrigin));
             }
             return returnList;
         }
 
         /// <summary>
-        /// Utility function that instantiates one of the graphics from the Spawns list.
-        /// If parentToOrigin is true, the new graphics are parented to the origin Transform.
-        /// If false, they are positioned/oriented the same way but are not parented.
+        /// 工具函数：实例化 Spawns 列表中的某一个特效图形。
+        /// 如果 parentToOrigin 为 true，新图形会挂在 origin Transform 下作为子物体。
+        /// 如果为 false，它们的位置/朝向相同，但不建立父子关系。
         /// </summary>
         protected SpecialFXGraphic InstantiateSpecialFXGraphic(GameObject prefab, Transform origin, bool parentToOrigin)
         {
@@ -320,9 +314,9 @@ namespace Unity.BossRoom.Gameplay.Actions
         }
 
         /// <summary>
-        /// Called when the action is being "anticipated" on the client. For example, if you are the owner of a tank and you swing your hammer,
-        /// you get this call immediately on the client, before the server round-trip.
-        /// Overriders should always call the base class in their implementation!
+        /// 当该 Action 在客户端被“预演（anticipated）”时调用。例如：你是坦克的拥有者，你挥动锤子，
+        /// 客户端会立刻收到这个调用（在等待服务器往返之前）。
+        /// 重写此方法的子类一定要调用基类实现！
         /// </summary>
         public virtual void AnticipateActionClient(ClientCharacter clientCharacter)
         {

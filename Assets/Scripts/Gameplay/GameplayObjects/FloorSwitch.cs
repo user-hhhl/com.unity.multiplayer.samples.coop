@@ -6,8 +6,8 @@ using UnityEngine;
 namespace Unity.BossRoom.Gameplay.GameplayObjects
 {
     /// <summary>
-    /// Server-side logic for a floor switch (a/k/a "pressure plate").
-    /// This script should be attached to a physics trigger.
+    /// 地板开关（floor switch，亦称"压力板"）的服务器端逻辑。
+    /// 此脚本应当挂载在一个物理触发器（trigger）上。
     /// </summary>
     [RequireComponent(typeof(Collider))]
     public class FloorSwitch : NetworkBehaviour
@@ -46,7 +46,7 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects
 
         void OnTriggerEnter(Collider other)
         {
-            // no need to check for layer; layer matrix has been configured to only allow FloorSwitch x PC interactions
+            // 无需检查层级（layer）；层级矩阵已经配置为只允许 FloorSwitch 与 PC 之间的交互
             m_RelevantCollidersInTrigger.Add(other);
         }
 
@@ -57,9 +57,9 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects
 
         void FixedUpdate()
         {
-            // it's possible that the Colliders in our trigger have been destroyed, while still inside our trigger.
-            // In this case, OnTriggerExit() won't get called for them! We can tell if a Collider was destroyed
-            // because its reference will become null. So here we remove any nulls and see if we're still active.
+            // 有可能出现"触发器内的 Collider 已经被销毁、但仍然处于我们的触发器内"这种情况。
+            // 此时它们的 OnTriggerExit() 不会被调用！我们可以判断某个 Collider 是否已被销毁，
+            // 因为它对应的引用会变成 null。所以这里把所有 null 移除掉，再看看我们是否仍处于激活状态。
             m_RelevantCollidersInTrigger.RemoveAll(col => col == null);
             IsSwitchedOn.Value = m_RelevantCollidersInTrigger.Count > 0;
         }

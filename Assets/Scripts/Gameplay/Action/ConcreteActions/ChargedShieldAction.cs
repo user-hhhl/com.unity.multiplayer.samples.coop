@@ -7,27 +7,25 @@ using UnityEngine.Assertions;
 namespace Unity.BossRoom.Gameplay.Actions
 {
     /// <summary>
-    /// A defensive action where the character becomes resistant to damage.
+    /// 一个防御型动作：角色进入抗伤状态。
     /// </summary>
     /// <remarks>
-    /// The player can hold down the button for this ability to "charge it up" and make it more effective. Once it's been
-    /// charging for Description.ExecTimeSeconds, it reaches maximum charge. If the player is attacked by an enemy, that
-    /// also immediately stops the charge-up.
+    /// 玩家可以按住这个技能的按钮来“蓄力”，让它效果更强。当蓄力时间达到 Description.ExecTimeSeconds 时，
+    /// 蓄力达到最大值。如果玩家在此期间被敌人攻击，蓄力也会立刻停止。
     ///
-    /// Once the charge-up stops (for any reason), the Action lasts for Description.EffectTimeSeconds before elapsing. During
-    /// this time, all incoming damage is reduced by a percentage from 50% to 100%, depending on how "charged up" it was.
+    /// 一旦蓄力停止（无论什么原因），这个 Action 会再持续 Description.EffectTimeSeconds 的时间才结束。
+    /// 在这段时间里，所有受到的伤害都会按 50% 到 100% 的比例减免，具体取决于蓄力了多少。
     ///
-    /// When the Action is fully charged up, it provides a special additional benefit: if the boss tries to trample this
-    /// character, the boss becomes Stunned.
+    /// 当这个 Action 蓄满力时，会提供一项特殊的额外收益：如果 Boss 试图踩踏这个角色，Boss 会被眩晕（Stunned）。
     /// </remarks>
     [CreateAssetMenu(menuName = "BossRoom/Actions/Charged Shield Action")]
     public partial class ChargedShieldAction : Action
     {
         /// <summary>
-        /// Set once we've stopped charging up, for any reason:
-        /// - the player has let go of the button,
-        /// - we were attacked,
-        /// - or the maximum charge was reached.
+        /// 一旦停止蓄力就设置此值（无论什么原因）：
+        /// - 玩家松开了按钮，
+        /// - 我们被攻击了，
+        /// - 或者达到了最大蓄力值。
         /// </summary>
         private float m_StoppedChargingUpTime = 0;
 
@@ -38,18 +36,17 @@ namespace Unity.BossRoom.Gameplay.Actions
                 NetworkObject initialTarget = NetworkManager.Singleton.SpawnManager.SpawnedObjects[m_Data.TargetIds[0]];
                 if (initialTarget)
                 {
-                    // face our target, if we had one
+                    // 如果我们有目标，就面向它
                     serverCharacter.physicsWrapper.Transform.LookAt(initialTarget.transform.position);
                 }
             }
 
-            // because this action can be visually started and stopped as often and as quickly as the player wants, it's possible
-            // for several copies of this action to be playing at once. This can lead to situations where several
-            // dying versions of the action raise the end-trigger, but the animator only lowers it once, leaving the trigger
-            // in a raised state. So we'll make sure that our end-trigger isn't raised yet. (Generally a good idea anyway.)
+            // 因为这个动作可以被玩家随意、快速地反复开启和停止，所以可能同时有多个该动作的副本在播放。
+            // 这会导致一种情况：好几个即将结束的副本都触发了“结束”触发器，但动画器只会把它降下一次，
+            // 于是触发器一直停留在触发状态。所以我们要确保结束触发器现在还没有被触发。（总之这是个好习惯。）
             serverCharacter.serverAnimationHandler.NetworkAnimator.ResetTrigger(Config.Anim2);
 
-            // raise the start trigger to start the animation loop!
+            // 触发“开始”触发器，启动动画循环！
             serverCharacter.serverAnimationHandler.NetworkAnimator.SetTrigger(Config.Anim);
 
             serverCharacter.clientCharacter.ClientPlayActionRpc(Data);
@@ -73,14 +70,14 @@ namespace Unity.BossRoom.Gameplay.Actions
         {
             if (m_StoppedChargingUpTime == 0)
             {
-                // we haven't explicitly stopped charging up... but if we've reached max charge, that implicitly stops us
+                // 我们还没有显式停止蓄力……但如果已经达到最大蓄力值，就会隐式地停止
                 if (TimeRunning >= Config.ExecTimeSeconds)
                 {
                     StopChargingUp(clientCharacter);
                 }
             }
 
-            // we stop once the charge-up has ended and our effect duration has elapsed
+            // 当蓄力结束且效果持续时间也过去后，我们就停止
             return m_StoppedChargingUpTime == 0 || Time.time < (m_StoppedChargingUpTime + Config.EffectDurationSeconds);
         }
 
@@ -100,18 +97,17 @@ namespace Unity.BossRoom.Gameplay.Actions
             {
                 float percentChargedUp = GetPercentChargedUp();
 
-                // the amount of damage reduction starts at 50% (for not-charged-up), then slowly increases to 100% depending on how charged-up we got
+                // 减伤比例初始为 50%（未蓄力时），然后根据蓄力程度逐渐提升到 100%
                 float percentDamageReduction = 0.5f + ((percentChargedUp * percentChargedUp) / 2);
 
-                // Now that we know how much damage to reduce it by, we need to set buffedValue to the inverse (because
-                // it's looking for how much damage to DO, not how much to REDUCE BY). Also note how we don't just SET
-                // buffedValue... we multiply our buff in with the current value. This lets our Action "stack"
-                // with any other Actions that also alter this variable.)
+                // 既然已经知道要减免多少伤害，我们需要把 buffedValue 设成它的补数（因为这里要的是“造成多少伤害”，
+                // 而不是“减免多少伤害”）。另外注意，我们不是直接 SET buffedValue……而是把我们的增益乘进当前值里。
+                // 这样我们的 Action 就能和其他同样修改这个变量的 Action “叠加”。
                 buffedValue *= 1 - percentDamageReduction;
             }
             else if (buffType == BuffableValue.ChanceToStunTramplers)
             {
-                // if we are at "full charge", we stun enemies that try to trample us!
+                // 如果我们处于“满蓄力”状态，就眩晕试图踩踏我们的敌人！
                 if (GetPercentChargedUp() >= 1)
                 {
                     buffedValue = 1;
@@ -121,7 +117,7 @@ namespace Unity.BossRoom.Gameplay.Actions
 
         public override void OnGameplayActivity(ServerCharacter serverCharacter, GameplayActivity activityType)
         {
-            // for this particular type of Action, being attacked immediately causes you to stop charging up
+            // 对于这种特定类型的 Action，被攻击会立刻让你停止蓄力
             if (activityType == GameplayActivity.AttackedByEnemy || activityType == GameplayActivity.StoppedChargingUp)
             {
                 StopChargingUp(serverCharacter);
@@ -132,7 +128,7 @@ namespace Unity.BossRoom.Gameplay.Actions
         {
             StopChargingUp(serverCharacter);
 
-            // if stepped into invincibility, decrement invincibility counter
+            // 如果进入了无敌状态，就把无敌计数器减一
             if (Mathf.Approximately(GetPercentChargedUp(), 1f))
             {
                 serverCharacter.serverAnimationHandler.NetworkAnimator.Animator.SetInteger(Config.OtherAnimatorVariable,
@@ -151,13 +147,12 @@ namespace Unity.BossRoom.Gameplay.Actions
 
                 parent.serverAnimationHandler.NetworkAnimator.ResetTrigger(Config.Anim);
 
-                //tell the animator controller to enter "invincibility mode" (where we don't flinch from damage)
+                // 告诉动画器控制器进入“无敌模式”（在此模式下我们不会因受击而畏缩）
                 if (Mathf.Approximately(GetPercentChargedUp(), 1f))
                 {
-                    // increment our "invincibility counter". We use an integer count instead of a boolean because the player
-                    // can restart their shield before the first one has ended, thereby getting two stacks of invincibility.
-                    // So each active copy of the charge-up increments the invincibility counter, and the animator controller
-                    // knows anything greater than zero means we shouldn't show hit-reacts.
+                    // 增加“无敌计数器”。我们用整数计数而不是布尔值，因为玩家可以在第一个护盾结束前
+                    // 重新开启护盾，从而获得两层无敌。所以每个激活中的蓄力副本都会增加无敌计数器，
+                    // 动画器控制器知道只要该值大于零，就不应该显示受击反应。
                     parent.serverAnimationHandler.NetworkAnimator.Animator.SetInteger(Config.OtherAnimatorVariable,
                         parent.serverAnimationHandler.NetworkAnimator.Animator.GetInteger(Config.OtherAnimatorVariable) + 1);
                 }

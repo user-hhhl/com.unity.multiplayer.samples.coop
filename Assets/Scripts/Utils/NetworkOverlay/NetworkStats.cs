@@ -6,16 +6,16 @@ using UnityEngine.Assertions;
 
 namespace Unity.BossRoom.Utils
 {
-    /// This utility help showing Network statistics at runtime.
+    /// 该工具用于在运行时显示网络统计信息。
     ///
-    /// This component attaches to any networked object.
-    /// It'll spawn all the needed text and canvas.
+    /// 该组件可以挂载到任何联网对象上。
+    /// 它会生成所有需要的文本和画布（canvas）。
     ///
-    /// NOTE: This class will be removed once Unity provides support for this.
+    /// 注意：一旦 Unity 官方提供了对这一功能的内置支持，这个类就会被移除。
     [RequireComponent(typeof(NetworkObject))]
     public class NetworkStats : NetworkBehaviour
     {
-        // For a value like RTT an exponential moving average is a better indication of the current rtt and fluctuates less.
+        // 对于 RTT 这样的数值，指数移动平均能更好地反映当前的 rtt，而且波动更小。
         struct ExponentialMovingAverageCalculator
         {
             readonly float m_Alpha;
@@ -33,16 +33,16 @@ namespace Unity.BossRoom.Utils
         }
 
         // RTT
-        // Client sends a ping RPC to the server and starts it's timer.
-        // The server receives the ping and sends a pong response to the client.
-        // The client receives that pong response and stops its time.
-        // The RPC value is using a moving average, so we don't have a value that moves too much, but is still reactive to RTT changes.
+        // 客户端向服务器发送一个 ping RPC，并开始计时。
+        // 服务器收到 ping 后，向客户端回发一个 pong 响应。
+        // 客户端收到该 pong 响应后停止计时。
+        // RPC 中的数值使用移动平均，这样得到的数值不会波动太大，同时仍能对 RTT 的变化作出反应。
 
-        const int k_MaxWindowSizeSeconds = 3; // it should take x seconds for the value to react to change
+        const int k_MaxWindowSizeSeconds = 3; // 该数值需要 x 秒才能对变化作出反应
         const float k_PingIntervalSeconds = 0.1f;
         const float k_MaxWindowSize = k_MaxWindowSizeSeconds / k_PingIntervalSeconds;
 
-        // Some games are less sensitive to latency than others. For fast-paced games, latency above 100ms becomes a challenge for players while for others 500ms is fine. It's up to you to establish those thresholds.
+        // 有些游戏对延迟的敏感度比其他游戏低。对于快节奏游戏，超过 100ms 的延迟就会让玩家感到吃力，而对另一些游戏来说 500ms 也无所谓。这些阈值需要你自己来设定。
         const float k_StrugglingNetworkConditionsRTTThreshold = 130;
         const float k_BadNetworkConditionsRTTThreshold = 200;
 
@@ -54,7 +54,7 @@ namespace Unity.BossRoom.Utils
         TextMeshProUGUI m_TextHostType;
         TextMeshProUGUI m_TextBadNetworkConditions;
 
-        // When receiving pong client RPCs, we need to know when the initiating ping sent it so we can calculate its individual RTT
+        // 收到 pong 客户端 RPC 时，我们需要知道发起那次 ping 的时间，才能计算单次 RTT
         int m_CurrentRTTPingId;
 
         Dictionary<int, float> m_PingHistoryStartTimes = new Dictionary<int, float>();
@@ -66,7 +66,7 @@ namespace Unity.BossRoom.Utils
         public override void OnNetworkSpawn()
         {
             bool isClientOnly = IsClient && !IsServer;
-            if (!IsOwner && isClientOnly) // we don't want to track player ghost stats, only our own
+            if (!IsOwner && isClientOnly) // 我们不希望追踪玩家幽灵（ghost）的统计数据，只追踪自己的
             {
                 enabled = false;
                 return;
@@ -80,7 +80,7 @@ namespace Unity.BossRoom.Utils
             m_PongClientParams = RpcTarget.Group(new[] { OwnerClientId }, RpcTargetUse.Persistent);
         }
 
-        // Creating a UI text object and add it to NetworkOverlay canvas
+        // 创建一个 UI 文本对象，并将其添加到 NetworkOverlay 画布上
         void CreateNetworkStatsText()
         {
             Assert.IsNotNull(Editor.NetworkOverlay.Instance,
@@ -98,8 +98,8 @@ namespace Unity.BossRoom.Utils
             {
                 if (Time.realtimeSinceStartup - m_LastPingTime > k_PingIntervalSeconds)
                 {
-                    // We could have had a ping/pong where the ping sends the pong and the pong sends the ping. Issue with this
-                    // is the higher the latency, the lower the sampling would be. We need pings to be sent at a regular interval
+                    // 我们也可以做成 ping 发出后带回 pong、再由 pong 带回 ping 的形式。但问题在于：
+                    // 延迟越高，采样频率就越低。我们需要按固定间隔发送 ping
                     ServerPingRpc(m_CurrentRTTPingId);
                     m_PingHistoryStartTimes[m_CurrentRTTPingId] = Time.realtimeSinceStartup;
                     m_CurrentRTTPingId++;
@@ -127,8 +127,8 @@ namespace Unity.BossRoom.Utils
 
                 if (m_TextBadNetworkConditions != null)
                 {
-                    // Right now, we only base this warning on UTP's RTT metric, but in the future we could watch for packet loss as well, or other metrics.
-                    // This could be a simple icon instead of doing heavy string manipulations.
+                    // 目前这个警告只基于 UTP 的 RTT 指标，但将来我们也可以监测丢包或其它指标。
+                    // 这里用一个简单的图标就够了，不必做繁重的字符串拼接。
                     m_TextBadNetworkConditions.text = m_UtpRTT.Average > k_BadNetworkConditionsRTTThreshold ? "检测到网络状况不佳！" : "";
                     var color = Color.red;
                     color.a = Mathf.PingPong(Time.time, 1f);

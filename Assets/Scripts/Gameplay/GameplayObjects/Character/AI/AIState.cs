@@ -4,25 +4,25 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character.AI
 {
 
     /// <summary>
-    /// Base class for all AIStates
+    /// 所有 AIState 的基类
     /// </summary>
     public abstract class AIState
     {
         /// <summary>
-        /// Indicates whether this state thinks it can become/continue to be the active state.
+        /// 表示该状态是否认为自己可以成为、或继续作为当前激活状态。
         /// </summary>
         /// <returns></returns>
         public abstract bool IsEligible();
 
         /// <summary>
-        /// Called once each time this state becomes the active state.
-        /// (This will only happen if IsEligible() has returned true for this state)
+        /// 每当该状态成为当前激活状态时被调用一次。
+        /// （只有当 IsEligible() 对该状态返回过 true 时才会发生）
         /// </summary>
         public abstract void Initialize();
 
         /// <summary>
-        /// Called once per frame while this is the active state. Initialize() will have
-        /// already been called prior to Update() being called
+        /// 在该状态处于激活状态期间，每帧调用一次。在调用 Update() 之前，
+        /// Initialize() 已经先被调用过
         /// </summary>
         public abstract void Update();
 

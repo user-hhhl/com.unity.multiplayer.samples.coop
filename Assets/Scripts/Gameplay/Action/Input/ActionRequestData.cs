@@ -5,22 +5,22 @@ using UnityEngine;
 namespace Unity.BossRoom.Gameplay.Actions
 {
     /// <summary>
-    /// Comprehensive class that contains information needed to play back any action on the server. This is what gets sent client->server when
-    /// the Action gets played, and also what gets sent server->client to broadcast the action event. Note that the OUTCOMES of the action effect
-    /// don't ride along with this object when it is broadcast to clients; that information is sync'd separately, usually by NetworkVariables.
+    /// 一个综合性的类，包含在服务器上回放任何 Action 所需的全部信息。当 Action 被播放时，
+    /// 这就是客户端→服务器发送的内容，也是服务器→客户端广播动作事件时发送的内容。注意：动作效果的“结果”
+    /// 不会随这个对象一起广播给客户端；那些信息是单独同步的，通常通过 NetworkVariable 同步。
     /// </summary>
     public struct ActionRequestData : INetworkSerializable
     {
-        public ActionID ActionID; //index of the action in the list of all actions in the game - a way to recover the reference to the instance at runtime
-        public Vector3 Position;           //center position of skill, e.g. "ground zero" of a fireball skill.
-        public Vector3 Direction;          //direction of skill, if not inferrable from the character's current facing.
-        public ulong[] TargetIds;          //NetworkObjectIds of targets, or null if untargeted.
-        public float Amount;               //can mean different things depending on the Action. For a ChaseAction, it will be target range the ChaseAction is trying to achieve.
-        public bool ShouldQueue;           //if true, this action should queue. If false, it should clear all current actions and play immediately.
-        public bool ShouldClose;           //if true, the server should synthesize a ChaseAction to close to within range of the target before playing the Action. Ignored for untargeted actions.
-        public bool CancelMovement;        // if true, movement is cancelled before playing this action
+        public ActionID ActionID; // 该动作在游戏全部动作列表中的下标——用于在运行时恢复对实例的引用
+        public Vector3 Position;           // 技能的中心位置，例如火球技能的“爆心”。
+        public Vector3 Direction;          // 技能的方向（如果无法从角色当前朝向推断的话）。
+        public ulong[] TargetIds;          // 目标的 NetworkObjectId 列表；无目标则为 null。
+        public float Amount;               // 含义随 Action 不同而不同。对 ChaseAction 来说，是它试图达到的目标距离。
+        public bool ShouldQueue;           // 为 true 时该动作应排队。为 false 时应清空当前所有动作并立即播放。
+        public bool ShouldClose;           // 为 true 时服务器应先合成一个 ChaseAction 逼近到目标范围内再播放该 Action。对无目标动作忽略。
+        public bool CancelMovement;        // 为 true 时在播放该动作前取消移动
 
-        //O__O Hey, are you adding something? Be sure to update ActionLogicInfo, as well as the methods below.
+        //O__O 嘿，你要加字段了吗？记得同步更新 ActionLogicInfo 以及下面的方法。
 
         [Flags]
         private enum PackFlags
@@ -33,7 +33,7 @@ namespace Unity.BossRoom.Gameplay.Actions
             ShouldQueue = 1 << 4,
             ShouldClose = 1 << 5,
             CancelMovement = 1 << 6,
-            //currently serialized with a byte. Change Read/Write if you add more than 8 fields.
+            // 目前用一个 byte 来序列化。如果增加的字段超过 8 个，需要修改 Read/Write。
         }
 
         public static ActionRequestData Create(Action action) =>
@@ -43,14 +43,14 @@ namespace Unity.BossRoom.Gameplay.Actions
             };
 
         /// <summary>
-        /// Returns true if the ActionRequestDatas are "functionally equivalent" (not including their Queueing or Closing properties).
+        /// 如果两个 ActionRequestData 在“功能上等价”（不比较它们的 Queueing 或 Closing 属性），则返回 true。
         /// </summary>
         public bool Compare(ref ActionRequestData rhs)
         {
             bool scalarParamsEqual = (ActionID, Position, Direction, Amount) == (rhs.ActionID, rhs.Position, rhs.Direction, rhs.Amount);
             if (!scalarParamsEqual) { return false; }
 
-            if (TargetIds == rhs.TargetIds) { return true; } //covers case of both being null.
+            if (TargetIds == rhs.TargetIds) { return true; } // 涵盖两边都为 null 的情况。
             if (TargetIds == null || rhs.TargetIds == null || TargetIds.Length != rhs.TargetIds.Length) { return false; }
             for (int i = 0; i < TargetIds.Length; i++)
             {

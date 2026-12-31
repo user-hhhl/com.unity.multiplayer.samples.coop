@@ -13,8 +13,8 @@ using UnityEngine;
 namespace Unity.BossRoom.ConnectionManagement
 {
     /// <summary>
-    /// ConnectionMethod contains all setup needed to setup NGO to be ready to start a connection, either host or client side.
-    /// Please override this abstract class to add a new transport or way of connecting.
+    /// ConnectionMethod 包含为了建立连接（无论是主机端还是客户端）而准备好 NGO（Netcode for GameObjects）所需的全部配置。
+    /// 若要新增一种传输方式或连接方式，请继承这个抽象类。
     /// </summary>
     public abstract class ConnectionMethodBase
     {
@@ -24,24 +24,24 @@ namespace Unity.BossRoom.ConnectionManagement
         protected const string k_DtlsConnType = "dtls";
 
         /// <summary>
-        /// Setup the host connection prior to starting the NetworkManager
+        /// 在启动 NetworkManager 之前配置主机连接
         /// </summary>
         /// <returns></returns>
         public abstract Task SetupHostConnectionAsync();
 
 
         /// <summary>
-        /// Setup the client connection prior to starting the NetworkManager
+        /// 在启动 NetworkManager 之前配置客户端连接
         /// </summary>
         /// <returns></returns>
         public abstract Task SetupClientConnectionAsync();
 
         /// <summary>
-        /// Setup the client for reconnection prior to reconnecting
+        /// 在重新连接之前为客户端配置重连所需信息
         /// </summary>
         /// <returns>
-        /// success = true if succeeded in setting up reconnection, false if failed.
-        /// shouldTryAgain = true if we should try again after failing, false if not.
+        /// success = 若成功完成重连配置则为 true，失败则为 false。
+        /// shouldTryAgain = 若失败后仍应重试则为 true，否则为 false。
         /// </returns>
         public abstract Task<(bool success, bool shouldTryAgain)> SetupClientReconnectionAsync();
 
@@ -66,13 +66,13 @@ namespace Unity.BossRoom.ConnectionManagement
             m_ConnectionManager.NetworkManager.NetworkConfig.ConnectionData = payloadBytes;
         }
 
-        /// Using authentication, this makes sure your session is associated with your account and not your device. This means you could reconnect
-        /// from a different device for example. A playerId is also a bit more permanent than player prefs. In a browser for example,
-        /// player prefs can be cleared as easily as cookies.
-        /// The forked flow here is for debug purposes and to make UGS optional in Boss Room. This way you can study the sample without
-        /// setting up a UGS account. It's recommended to investigate your own initialization and IsSigned flows to see if you need
-        /// those checks on your own and react accordingly. We offer here the option for offline access for debug purposes, but in your own game you
-        /// might want to show an error popup and ask your player to connect to the internet.
+        /// 使用身份验证后，可以确保你的会话与你的账号关联，而不是与你的设备关联。这意味着你可以
+        /// 从另一台设备重新连接，等等。playerId 也比 player prefs 更持久。例如在浏览器中，
+        /// player prefs 可以和 cookie 一样被轻易清除。
+        /// 这里的这个分支流程是出于调试目的，并且让 UGS（Unity Gaming Services）在 Boss Room 中成为可选项。这样你就可以
+        /// 在不设置 UGS 账号的情况下研究这个示例。建议你研究一下自己的初始化和 IsSigned 流程，看看自己的项目是否需要
+        /// 这些检查，并据此做出相应处理。我们在这里提供了为调试而用的离线访问选项，但在你自己的游戏中，
+        /// 你可能想弹出一个错误提示框，要求玩家连接到互联网。
         protected string GetPlayerId()
         {
             if (Services.Core.UnityServices.State != ServicesInitializationState.Initialized)
@@ -85,7 +85,7 @@ namespace Unity.BossRoom.ConnectionManagement
     }
 
     /// <summary>
-    /// Simple IP connection setup with UTP
+    /// 使用 UTP 的简单 IP 连接配置
     /// </summary>
     class ConnectionMethodIP : ConnectionMethodBase
     {
@@ -109,20 +109,20 @@ namespace Unity.BossRoom.ConnectionManagement
 
         public override async Task<(bool success, bool shouldTryAgain)> SetupClientReconnectionAsync()
         {
-            // Nothing to do here
+            // 这里无需执行任何操作
             return (true, true);
         }
 
         public override async Task SetupHostConnectionAsync()
         {
-            SetConnectionPayload(GetPlayerId(), m_PlayerName); // Need to set connection payload for host as well, as host is a client too
+            SetConnectionPayload(GetPlayerId(), m_PlayerName); // 主机同样需要设置连接负载（payload），因为主机同时也是一个客户端
             var utp = (UnityTransport)m_ConnectionManager.NetworkManager.NetworkConfig.NetworkTransport;
             utp.SetConnectionData(m_Ipaddress, m_Port);
         }
     }
 
     /// <summary>
-    /// UTP's Relay connection setup using the Lobby integration
+    /// 借助 Lobby 集成实现的 UTP Relay 连接配置
     /// </summary>
     class ConnectionMethodRelay : ConnectionMethodBase
     {
@@ -150,7 +150,7 @@ namespace Unity.BossRoom.ConnectionManagement
 
             Debug.Log($"Setting Unity Relay client with join code {m_LocalLobby.RelayJoinCode}");
 
-            // Create client joining allocation from join code
+            // 根据加入码（join code）创建用于加入的客户端分配（allocation）
             var joinedAllocation = await RelayService.Instance.JoinAllocationAsync(m_LocalLobby.RelayJoinCode);
             Debug.Log($"client: {joinedAllocation.ConnectionData[0]} {joinedAllocation.ConnectionData[1]}, " +
                 $"host: {joinedAllocation.HostConnectionData[0]} {joinedAllocation.HostConnectionData[1]}, " +
@@ -158,7 +158,7 @@ namespace Unity.BossRoom.ConnectionManagement
 
             await m_LobbyServiceFacade.UpdatePlayerDataAsync(joinedAllocation.AllocationId.ToString(), m_LocalLobby.RelayJoinCode);
 
-            // Configure UTP with allocation
+            // 用该分配（allocation）配置 UTP
             var utp = (UnityTransport)m_ConnectionManager.NetworkManager.NetworkConfig.NetworkTransport;
             utp.SetRelayServerData(new RelayServerData(joinedAllocation, k_DtlsConnType));
         }
@@ -171,24 +171,24 @@ namespace Unity.BossRoom.ConnectionManagement
                 return (false, false);
             }
 
-            // When using Lobby with Relay, if a user is disconnected from the Relay server, the server will notify the
-            // Lobby service and mark the user as disconnected, but will not remove them from the lobby. They then have
-            // some time to attempt to reconnect (defined by the "Disconnect removal time" parameter on the dashboard),
-            // after which they will be removed from the lobby completely.
-            // See https://docs.unity.com/lobby/reconnect-to-lobby.html
+            // 当把 Lobby 与 Relay 配合使用时，如果某个用户与 Relay 服务器断开连接，服务器会通知
+            // Lobby 服务并把该用户标记为已断开，但不会把他从大厅中移除。之后他会有一段
+            // 时间尝试重新连接（时长由仪表板上的 "Disconnect removal time" 参数决定），
+            // 超过这段时间后他就会被彻底移出大厅。
+            // 参见 https://docs.unity.com/lobby/reconnect-to-lobby.html
             var lobby = await m_LobbyServiceFacade.ReconnectToLobbyAsync();
             var success = lobby != null;
             Debug.Log(success ? "Successfully reconnected to Lobby." : "Failed to reconnect to Lobby.");
-            return (success, true); // return a success if reconnecting to lobby returns a lobby
+            return (success, true); // 只要重连大厅返回了大厅对象，就返回成功
         }
 
         public override async Task SetupHostConnectionAsync()
         {
             Debug.Log("Setting up Unity Relay host");
 
-            SetConnectionPayload(GetPlayerId(), m_PlayerName); // Need to set connection payload for host as well, as host is a client too
+            SetConnectionPayload(GetPlayerId(), m_PlayerName); // 主机同样需要设置连接负载（payload），因为主机同时也是一个客户端
 
-            // Create relay allocation
+            // 创建 Relay 分配（allocation）
             Allocation hostAllocation = await RelayService.Instance.CreateAllocationAsync(m_ConnectionManager.MaxConnectedPlayers, region: null);
             var joinCode = await RelayService.Instance.GetJoinCodeAsync(hostAllocation.AllocationId);
 
@@ -197,13 +197,13 @@ namespace Unity.BossRoom.ConnectionManagement
 
             m_LocalLobby.RelayJoinCode = joinCode;
 
-            // next line enables lobby and relay services integration
+            // 下一行用于启用大厅与 Relay 服务的集成
             await m_LobbyServiceFacade.UpdateLobbyDataAndUnlockAsync();
             await m_LobbyServiceFacade.UpdatePlayerDataAsync(hostAllocation.AllocationIdBytes.ToString(), joinCode);
 
-            // Setup UTP with relay connection info
+            // 用 Relay 连接信息配置 UTP
             var utp = (UnityTransport)m_ConnectionManager.NetworkManager.NetworkConfig.NetworkTransport;
-            utp.SetRelayServerData(new RelayServerData(hostAllocation, k_DtlsConnType)); // This is with DTLS enabled for a secure connection
+            utp.SetRelayServerData(new RelayServerData(hostAllocation, k_DtlsConnType)); // 这里启用了 DTLS，以获得安全连接
 
             Debug.Log($"Created relay allocation with join code {m_LocalLobby.RelayJoinCode}");
         }

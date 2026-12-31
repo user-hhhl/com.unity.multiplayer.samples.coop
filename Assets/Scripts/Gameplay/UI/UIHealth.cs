@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace Unity.BossRoom.Gameplay.UI
 {
     /// <summary>
-    /// UI object that visually represents an object's health. Visuals are updated when NetworkVariable is modified.
+    /// 以可视化方式表示某个对象生命值的 UI 对象。当 NetworkVariable 被修改时，视觉表现会更新。
     /// </summary>
     public class UIHealth : MonoBehaviour
     {
@@ -29,7 +29,7 @@ namespace Unity.BossRoom.Gameplay.UI
         void HealthChanged(int previousValue, int newValue)
         {
             m_HitPointsSlider.value = newValue;
-            // disable slider when we're at full health!
+            // 当生命值满值时隐藏滑块！
             m_HitPointsSlider.gameObject.SetActive(m_HitPointsSlider.value != m_HitPointsSlider.maxValue);
         }
 

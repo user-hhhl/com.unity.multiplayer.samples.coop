@@ -78,15 +78,15 @@ namespace Unity.BossRoom.Utils
 
 #if UNITY_EDITOR
 
-            // When running in the Editor make a unique ID from the Application.dataPath.
-            // This will work for cloning projects manually, or with Virtual Projects.
-            // Since only a single instance of the Editor can be open for a specific
-            // dataPath, uniqueness is ensured.
+            // 在编辑器（Editor）中运行时，基于 Application.dataPath 生成一个唯一 ID。
+            // 这对手动克隆的项目、或使用虚拟项目（Virtual Projects）的情况都同样有效。
+            // 由于针对某个特定 dataPath 只能打开一个编辑器实例，
+            // 因此唯一性得以保证。
             var hashedBytes = new MD5CryptoServiceProvider()
                 .ComputeHash(Encoding.UTF8.GetBytes(Application.dataPath));
             Array.Resize(ref hashedBytes, 16);
-            // Authentication service only allows profile names of maximum 30 characters. We're generating a GUID based
-            // on the project's path. Truncating the first 30 characters of said GUID string suffices for uniqueness.
+            // 身份验证服务只允许档案名最长 30 个字符。我们基于项目路径生成一个 GUID，
+            // 截取该 GUID 字符串的前 30 个字符即可满足唯一性要求。
             return new Guid(hashedBytes).ToString("N")[..30];
 #else
             return "";
@@ -97,7 +97,7 @@ namespace Unity.BossRoom.Utils
         {
             m_AvailableProfiles = new List<string>();
             var loadedProfiles = ClientPrefs.GetAvailableProfiles();
-            foreach (var profile in loadedProfiles.Split(',')) // this works since we're sanitizing our input strings
+            foreach (var profile in loadedProfiles.Split(',')) // 这样写可行，因为我们已经对输入字符串做了清洗
             {
                 if (profile.Length > 0)
                 {

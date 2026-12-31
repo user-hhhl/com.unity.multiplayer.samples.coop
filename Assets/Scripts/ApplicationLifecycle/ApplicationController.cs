@@ -18,7 +18,7 @@ using VContainer.Unity;
 namespace Unity.BossRoom.ApplicationLifecycle
 {
     /// <summary>
-    /// An entry point to the application, where we bind all the common dependencies to the root DI scope.
+    /// 应用程序的入口点，我们在这里把所有公共依赖绑定到根依赖注入（DI）作用域。
     /// </summary>
     public class ApplicationController : LifetimeScope
     {
@@ -41,8 +41,8 @@ namespace Unity.BossRoom.ApplicationLifecycle
             builder.RegisterComponent(m_ConnectionManager);
             builder.RegisterComponent(m_NetworkManager);
 
-            //the following singletons represent the local representations of the lobby that we're in and the user that we are
-            //they can persist longer than the lifetime of the UI in MainMenu where we set up the lobby that we create or join
+            //以下单例代表了我们所处大厅的本地表示，以及我们自身的用户表示
+            //它们的生命周期可以长于 MainMenu 中 UI 的生命周期，我们在 MainMenu 里设置要创建或加入的大厅
             builder.Register<LocalLobbyUser>(Lifetime.Singleton);
             builder.Register<LocalLobby>(Lifetime.Singleton);
 
@@ -50,31 +50,31 @@ namespace Unity.BossRoom.ApplicationLifecycle
 
             builder.Register<PersistentGameState>(Lifetime.Singleton);
 
-            //these message channels are essential and persist for the lifetime of the lobby and relay services
-            // Registering as instance to prevent code stripping on iOS
+            //这些消息通道是必需的，会在大厅和中继（relay）服务的整个生命周期内持续存在
+            // 以实例方式注册，以防止在 iOS 上发生代码剥离（code stripping）
             builder.RegisterInstance(new MessageChannel<QuitApplicationMessage>()).AsImplementedInterfaces();
             builder.RegisterInstance(new MessageChannel<UnityServiceErrorMessage>()).AsImplementedInterfaces();
             builder.RegisterInstance(new MessageChannel<ConnectStatus>()).AsImplementedInterfaces();
             builder.RegisterInstance(new MessageChannel<DoorStateChangedEventMessage>()).AsImplementedInterfaces();
 
-            //these message channels are essential and persist for the lifetime of the lobby and relay services
-            //they are networked so that the clients can subscribe to those messages that are published by the server
+            //这些消息通道是必需的，会在大厅和中继（relay）服务的整个生命周期内持续存在
+            //它们是联网（networked）的，以便客户端可以订阅由服务器发布的这些消息
             builder.RegisterComponent(new NetworkedMessageChannel<LifeStateChangedEventMessage>()).AsImplementedInterfaces();
             builder.RegisterComponent(new NetworkedMessageChannel<ConnectionEventMessage>()).AsImplementedInterfaces();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             builder.RegisterComponent(new NetworkedMessageChannel<CheatUsedMessage>()).AsImplementedInterfaces();
 #endif
 
-            //this message channel is essential and persists for the lifetime of the lobby and relay services
+            //这个消息通道是必需的，会在大厅和中继（relay）服务的整个生命周期内持续存在
             builder.RegisterInstance(new MessageChannel<ReconnectMessage>()).AsImplementedInterfaces();
 
-            //buffered message channels hold the latest received message in buffer and pass to any new subscribers
+            //带缓冲的消息通道会在缓冲区中保存最新收到的消息，并传递给任何新的订阅者
             builder.RegisterInstance(new BufferedMessageChannel<LobbyListFetchedMessage>()).AsImplementedInterfaces();
 
-            //all the lobby service stuff, bound here so that it persists through scene loads
-            builder.Register<AuthenticationServiceFacade>(Lifetime.Singleton); //a manager entity that allows us to do anonymous authentication with unity services
+            //所有大厅服务相关的内容，都绑定在这里，以便在场景加载过程中持续存在
+            builder.Register<AuthenticationServiceFacade>(Lifetime.Singleton); //一个管理器实体，让我们能够使用 Unity Services 进行匿名身份验证
 
-            //LobbyServiceFacade is registered as entrypoint because it wants a callback after container is built to do it's initialization
+            //LobbyServiceFacade 被注册为入口点（entrypoint），因为它希望在容器构建完成后获得回调，以完成自身的初始化
             builder.RegisterEntryPoint<LobbyServiceFacade>(Lifetime.Singleton).AsSelf();
         }
 
@@ -112,12 +112,12 @@ namespace Unity.BossRoom.ApplicationLifecycle
         }
 
         /// <summary>
-        ///     In builds, if we are in a lobby and try to send a Leave request on application quit, it won't go through if we're quitting on the same frame.
-        ///     So, we need to delay just briefly to let the request happen (though we don't need to wait for the result).
+        ///     在构建版本中，如果我们正处在一个大厅里，并在退出应用时尝试发送离开（Leave）请求，那么如果就在同一帧退出，该请求将无法发出。
+        ///     所以我们需要短暂地延迟一下，让请求得以发出（不过我们不需要等待其结果）。
         /// </summary>
         private IEnumerator LeaveBeforeQuit()
         {
-            // We want to quit anyways, so if anything happens while trying to leave the Lobby, log the exception then carry on
+            // 我们反正都要退出了，因此在尝试离开大厅的过程中无论发生什么，都记录异常然后继续执行
             try
             {
                 m_LobbyServiceFacade.EndTracking();

@@ -20,7 +20,7 @@ using Random = UnityEngine.Random;
 namespace Unity.BossRoom.Gameplay.GameState
 {
     /// <summary>
-    /// Server specialization of core BossRoom game logic.
+    /// BossRoom 核心游戏逻辑的服务器端专用实现。
     /// </summary>
     [RequireComponent(typeof(NetcodeHooks))]
     public class ServerBossRoomState : GameStateBehaviour
@@ -44,18 +44,18 @@ namespace Unity.BossRoom.Gameplay.GameState
 
         public override GameState ActiveState { get { return GameState.BossRoom; } }
 
-        // Wait time constants for switching to post game after the game is won or lost
+        // 游戏胜利或失败后切换到结算（post game）状态所用的等待时间常量
         private const float k_WinDelay = 7.0f;
         private const float k_LoseDelay = 2.5f;
 
         /// <summary>
-        /// Has the ServerBossRoomState already hit its initial spawn? (i.e. spawned players following load from character select).
+        /// ServerBossRoomState 是否已经完成了它的首次生成？（即从角色选择场景加载完成后生成玩家）
         /// </summary>
         public bool InitialSpawnDone { get; private set; }
 
         /// <summary>
-        /// Keeping the subscriber during this GameState's lifetime to allow disposing of subscription and re-subscribing
-        /// when despawning and spawning again.
+        /// 在该 GameState 的生命周期内一直持有这个订阅者，以便在销毁（despawn）并重新生成（spawn）时
+        /// 能够取消订阅并重新订阅。
         /// </summary>
         [Inject] ISubscriber<LifeStateChangedEventMessage> m_LifeStateChangedEventMessageSubscriber;
 
@@ -118,10 +118,9 @@ namespace Unity.BossRoom.Gameplay.GameState
         {
             if (InitialSpawnDone && !PlayerServerCharacter.GetPlayerServerCharacter(clientId))
             {
-                //somebody joined after the initial spawn. This is a Late Join scenario. This player may have issues
-                //(either because multiple people are late-joining at once, or because some dynamic entities are
-                //getting spawned while joining. But that's not something we can fully address by changes in
-                //ServerBossRoomState.
+                //有人是在首次生成之后才加入的，这属于中途加入（Late Join）场景。该玩家可能会遇到问题
+                //（可能是因为多人同时中途加入，也可能是因为加入时某些动态实体正在被生成）。
+                //但这不是仅靠修改 ServerBossRoomState 就能完全解决的问题。
                 SpawnPlayer(clientId, true);
             }
         }
@@ -142,14 +141,14 @@ namespace Unity.BossRoom.Gameplay.GameState
         {
             if (clientId != NetworkManager.Singleton.LocalClientId)
             {
-                // If a client disconnects, check for game over in case all other players are already down
+                // 如果有客户端断开连接，则检查游戏是否已经结束——以防其他所有玩家都已倒下
                 StartCoroutine(WaitToCheckForGameOver());
             }
         }
 
         IEnumerator WaitToCheckForGameOver()
         {
-            // Wait until next frame so that the client's player character has despawned
+            // 等待到下一帧，以便该客户端的玩家角色已经销毁（despawn）
             yield return null;
             CheckForGameOver();
         }
@@ -187,14 +186,14 @@ namespace Unity.BossRoom.Gameplay.GameState
             Assert.IsTrue(persistentPlayerExists,
                 $"Matching persistent PersistentPlayer for client {clientId} not found!");
 
-            // pass character type from persistent player to avatar
+            // 将角色类型从持久化玩家（PersistentPlayer）传递给玩家化身（avatar）
             var networkAvatarGuidStateExists =
                 newPlayer.TryGetComponent(out NetworkAvatarGuidState networkAvatarGuidState);
 
             Assert.IsTrue(networkAvatarGuidStateExists,
                 $"NetworkCharacterGuidState not found on player avatar!");
 
-            // if reconnecting, set the player's position and rotation to its previous state
+            // 如果是重新连接，则将玩家的位置和旋转恢复为其之前的状态
             if (lateJoin)
             {
                 SessionPlayerData? sessionPlayerData = SessionManager<SessionPlayerData>.Instance.GetPlayerData(clientId);
@@ -204,16 +203,16 @@ namespace Unity.BossRoom.Gameplay.GameState
                 }
             }
 
-            // instantiate new NetworkVariables with a default value to ensure they're ready for use on OnNetworkSpawn
+            // 实例化一个带默认值的 NetworkVariable，确保它们在 OnNetworkSpawn 时即可直接使用
             networkAvatarGuidState.AvatarGuid = new NetworkVariable<NetworkGuid>(persistentPlayer.NetworkAvatarGuidState.AvatarGuid.Value);
 
-            // pass name from persistent player to avatar
+            // 将名字从持久化玩家传递给玩家化身
             if (newPlayer.TryGetComponent(out NetworkNameState networkNameState))
             {
                 networkNameState.Name = new NetworkVariable<FixedPlayerName>(persistentPlayer.NetworkNameState.Name.Value);
             }
 
-            // spawn players characters with destroyWithScene = true
+            // 以 destroyWithScene = true 的方式生成玩家角色
             newPlayer.SpawnWithOwnership(clientId, true);
         }
 
@@ -225,7 +224,7 @@ namespace Unity.BossRoom.Gameplay.GameState
                 case CharacterTypeEnum.Archer:
                 case CharacterTypeEnum.Mage:
                 case CharacterTypeEnum.Rogue:
-                    // Every time a player's life state changes to fainted we check to see if game is over
+                    // 每当有玩家的生命状态变为昏迷（Fainted）时，就检查游戏是否已经结束
                     if (message.NewLifeState == LifeState.Fainted)
                     {
                         CheckForGameOver();
@@ -245,23 +244,23 @@ namespace Unity.BossRoom.Gameplay.GameState
 
         void CheckForGameOver()
         {
-            // Check the life state of all players in the scene
+            // 检查场景中所有玩家的生命状态
             foreach (var serverCharacter in PlayerServerCharacter.GetPlayerServerCharacters())
             {
-                // if any player is alive just return
+                // 只要还有任意一名玩家存活就直接返回
                 if (serverCharacter && serverCharacter.LifeState == LifeState.Alive)
                 {
                     return;
                 }
             }
 
-            // If we made it this far, all players are down! switch to post game
+            // 如果执行到了这里，说明所有玩家都已倒下！切换到结算（post game）状态
             StartCoroutine(CoroGameOver(k_LoseDelay, false));
         }
 
         void BossDefeated()
         {
-            // Boss is dead - set game won to true
+            // Boss 已死亡——将游戏胜利标记设为 true
             StartCoroutine(CoroGameOver(k_WinDelay, true));
         }
 
@@ -269,7 +268,7 @@ namespace Unity.BossRoom.Gameplay.GameState
         {
             m_PersistentGameState.SetWinState(gameWon ? WinState.Win : WinState.Loss);
 
-            // wait 5 seconds for game animations to finish
+            // 等待 5 秒，让游戏动画播放完毕
             yield return new WaitForSeconds(wait);
 
             SceneLoaderWrapper.Instance.LoadScene("PostGame", useNetworkSceneManager: true);

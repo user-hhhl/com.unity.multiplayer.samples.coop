@@ -12,25 +12,25 @@ using UnityEngine.EventSystems;
 namespace Unity.BossRoom.Gameplay.UserInput
 {
     /// <summary>
-    /// Captures inputs for a character on a client and sends them to the server.
+    /// 捕获客户端上某个角色的输入，并将其发送到服务器。
     /// </summary>
     [RequireComponent(typeof(ServerCharacter))]
     public class ClientInputSender : NetworkBehaviour
     {
         const float k_MouseInputRaycastDistance = 100f;
 
-        //The movement input rate is capped at 40ms (or 25 fps). This provides a nice balance between responsiveness and
-        //upstream network conservation. This matters when holding down your mouse button to move.
-        const float k_MoveSendRateSeconds = 0.04f; //25 fps.
+        //移动输入的发送频率上限为 40 毫秒（即 25 帧/秒）。这样能在响应速度与上游网络流量开销之间取得良好的平衡。
+        //当你按住鼠标键移动时，这一点尤为重要。
+        const float k_MoveSendRateSeconds = 0.04f; //25 帧/秒。
 
-        const float k_TargetMoveTimeout = 0.45f;  //prevent moves for this long after targeting someone (helps prevent walking to the guy you clicked).
+        const float k_TargetMoveTimeout = 0.45f;  //选定某个目标后的这段时间内禁止移动（有助于避免角色走到你点击的那个人身上）。
 
         float m_LastSentMove;
 
-        // Cache raycast hit array so that we can use non alloc raycasts
+        // 缓存射线检测的命中结果数组，以便使用无内存分配（non-alloc）的射线检测
         readonly RaycastHit[] k_CachedHit = new RaycastHit[4];
 
-        // This is basically a constant but layer masks cannot be created in the constructor, that's why it's assigned int Awake.
+        // 这基本上是个常量，但层掩码（LayerMask）无法在构造函数中创建，所以它是在 Awake 中赋值的。
         LayerMask m_GroundLayerMask;
 
         LayerMask m_ActionLayerMask;
@@ -43,22 +43,22 @@ namespace Unity.BossRoom.Gameplay.UserInput
         ServerCharacter m_ServerCharacter;
 
         /// <summary>
-        /// This event fires at the time when an action request is sent to the server.
+        /// 当向服务器发送一个动作（action）请求时触发此事件。
         /// </summary>
         public event Action<ActionRequestData> ActionInputEvent;
 
         /// <summary>
-        /// This describes how a skill was requested. Skills requested via mouse click will do raycasts to determine their target; skills requested
-        /// in other matters will use the stateful target stored in NetworkCharacterState.
+        /// 描述一个技能是如何被请求的。通过鼠标点击请求的技能会进行射线检测（raycast）来确定其目标；
+        /// 以其他方式请求的技能则使用存储在 NetworkCharacterState 中的有状态目标。
         /// </summary>
         public enum SkillTriggerStyle
         {
-            None,        //no skill was triggered.
-            MouseClick,  //skill was triggered via mouse-click implying you should do a raycast from the mouse position to find a target.
-            Keyboard,    //skill was triggered via a Keyboard press, implying target should be taken from the active target.
-            KeyboardRelease, //represents a released key.
-            UI,          //skill was triggered from the UI, and similar to Keyboard, target should be inferred from the active target.
-            UIRelease,   //represents letting go of the mouse-button on a UI button
+            None,        //未触发任何技能。
+            MouseClick,  //通过鼠标点击触发技能，意味着应从鼠标位置发出射线检测来寻找目标。
+            Keyboard,    //通过按键触发技能，意味着目标应取自当前激活的目标。
+            KeyboardRelease, //表示按键被松开。
+            UI,          //通过 UI 触发技能，与 Keyboard 类似，目标应从当前激活的目标推断。
+            UIRelease,   //表示在 UI 按钮上松开鼠标按键。
         }
 
         bool IsReleaseStyle(SkillTriggerStyle style)
@@ -67,12 +67,12 @@ namespace Unity.BossRoom.Gameplay.UserInput
         }
 
         /// <summary>
-        /// This struct essentially relays the call params of RequestAction to FixedUpdate. Recall that we may need to do raycasts
-        /// as part of doing the action, and raycasts done outside of FixedUpdate can give inconsistent results (otherwise we would
-        /// just expose PerformAction as a public method, and let it be called in whatever scoped it liked.
+        /// 这个结构体实质上把 RequestAction 的调用参数转发到 FixedUpdate 中执行。请回想：执行动作时可能需要进行射线检测，
+        /// 而在 FixedUpdate 之外进行的射线检测可能给出不一致的结果（否则我们直接把 PerformAction 暴露为公共方法，
+        /// 让它被任意作用域调用就好了）。
         /// </summary>
         /// <remarks>
-        /// Reference: https://answers.unity.com/questions/1141633/why-does-fixedupdate-work-when-update-doesnt.html
+        /// 参考：https://answers.unity.com/questions/1141633/why-does-fixedupdate-work-when-update-doesnt.html
         /// </remarks>
         struct ActionRequest
         {
@@ -82,13 +82,13 @@ namespace Unity.BossRoom.Gameplay.UserInput
         }
 
         /// <summary>
-        /// List of ActionRequests that have been received since the last FixedUpdate ran. This is a static array, to avoid allocs, and
-        /// because we don't really want to let this list grow indefinitely.
+        /// 自上一次 FixedUpdate 执行以来收到的 ActionRequest 列表。这里使用静态数组以避免内存分配，
+        /// 并且我们并不希望这个列表无限增长下去。
         /// </summary>
         readonly ActionRequest[] m_ActionRequests = new ActionRequest[5];
 
         /// <summary>
-        /// Number of ActionRequests that have been queued since the last FixedUpdate.
+        /// 自上一次 FixedUpdate 以来已排队的 ActionRequest 数量。
         /// </summary>
         int m_ActionRequestCount;
 
@@ -101,7 +101,7 @@ namespace Unity.BossRoom.Gameplay.UserInput
         public event Action<Vector3> ClientMoveEvent;
 
         /// <summary>
-        /// Convenience getter that returns our CharacterData
+        /// 便捷的取值器，返回我们的 CharacterData
         /// </summary>
         CharacterClass CharacterClass => m_ServerCharacter.CharacterClass;
 
@@ -128,7 +128,7 @@ namespace Unity.BossRoom.Gameplay.UserInput
             if (!IsClient || !IsOwner)
             {
                 enabled = false;
-                // dont need to do anything else if not the owner
+                // 如果不是所有者（owner），就不需要做其他任何事情
                 return;
             }
 
@@ -212,12 +212,12 @@ namespace Unity.BossRoom.Gameplay.UserInput
 
         void FixedUpdate()
         {
-            //play all ActionRequests, in FIFO order.
+            //按先进先出（FIFO）顺序执行所有 ActionRequest。
             for (int i = 0; i < m_ActionRequestCount; ++i)
             {
                 if (m_CurrentSkillInput != null)
                 {
-                    //actions requested while input is active are discarded, except for "Release" requests, which go through.
+                    //输入处于激活状态时请求的动作会被丢弃，但 “Release” 请求除外，它们会被放行。
                     if (IsReleaseStyle(m_ActionRequests[i].TriggerStyle))
                     {
                         m_CurrentSkillInput.OnReleaseKey();
@@ -263,11 +263,11 @@ namespace Unity.BossRoom.Gameplay.UserInput
                     {
                         if (groundHits > 1)
                         {
-                            // sort hits by distance
+                            // 按距离对命中结果排序
                             Array.Sort(k_CachedHit, 0, groundHits, m_RaycastHitComparer);
                         }
 
-                        // verify point is indeed on navmesh surface
+                        // 确认该点确实位于导航网格（NavMesh）表面上
                         if (NavMesh.SamplePosition(k_CachedHit[0].point,
                                 out var hit,
                                 k_MaxNavMeshDistance,
@@ -275,7 +275,7 @@ namespace Unity.BossRoom.Gameplay.UserInput
                         {
                             m_ServerCharacter.ServerSendCharacterInputRpc(hit.position);
 
-                            //Send our client only click request
+                            //仅向本客户端发送点击移动请求
                             ClientMoveEvent?.Invoke(hit.position);
                         }
                     }
@@ -284,18 +284,18 @@ namespace Unity.BossRoom.Gameplay.UserInput
         }
 
         /// <summary>
-        /// Perform a skill in response to some input trigger. This is the common method to which all input-driven skill plays funnel.
+        /// 响应某种输入触发来执行一个技能。这是所有由输入驱动的技能播放都会汇聚到的通用方法。
         /// </summary>
-        /// <param name="actionID">The action you want to play. Note that "Skill1" may be overriden contextually depending on the target.</param>
-        /// <param name="triggerStyle">What sort of input triggered this skill?</param>
-        /// <param name="targetId">(optional) Pass in a specific networkID to target for this action</param>
+        /// <param name="actionID">想要执行的动作。注意 “Skill1” 可能会根据目标的不同而在上下文上被覆盖。</param>
+        /// <param name="triggerStyle">是哪种输入触发了这个技能？</param>
+        /// <param name="targetId">（可选）为该动作指定一个要作为目标的 networkID</param>
         void PerformSkill(ActionID actionID, SkillTriggerStyle triggerStyle, ulong targetId = 0)
         {
             Transform hitTransform = null;
 
             if (targetId != 0)
             {
-                // if a targetId is given, try to find the object
+                // 如果给定了 targetId，则尝试查找对应的对象
                 NetworkObject targetNetObj;
                 if (NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(targetId, out targetNetObj))
                 {
@@ -304,7 +304,7 @@ namespace Unity.BossRoom.Gameplay.UserInput
             }
             else
             {
-                // otherwise try to find an object under the input position
+                // 否则尝试在输入位置下方查找对象
                 int numHits = 0;
                 if (triggerStyle == SkillTriggerStyle.MouseClick)
                 {
@@ -327,16 +327,16 @@ namespace Unity.BossRoom.Gameplay.UserInput
 
             if (GetActionRequestForTarget(hitTransform, actionID, triggerStyle, out ActionRequestData playerAction))
             {
-                //Don't trigger our move logic for a while. This protects us from moving just because we clicked on them to target them.
+                //暂时不要触发我们的移动逻辑。这样可以避免仅仅因为点击了某人将其设为目标，角色就自动走过去。
                 m_LastSentMove = Time.time + k_TargetMoveTimeout;
 
                 SendInput(playerAction);
             }
             else if (!GameDataSource.Instance.GetActionPrototypeByID(actionID).IsGeneralTargetAction)
             {
-                // clicked on nothing... perform an "untargeted" attack on the spot they clicked on.
-                // (Different Actions will deal with this differently. For some, like archer arrows, this will fire an arrow
-                // in the desired direction. For others, like mage's bolts, this will fire a "miss" projectile at the spot clicked on.)
+                // 点到了空处……就在点击的位置执行一次“无目标”攻击。
+                // （不同的动作对此处理方式不同。对某些动作（如弓箭手的箭矢）来说，这会把箭射向期望的方向；
+                // 对另一些动作（如法师的弹幕）来说，这会在点击位置发射一发“未命中”的抛射物。）
 
                 var data = new ActionRequestData();
                 PopulateSkillRequest(k_CachedHit[0].point, actionID, ref data);
@@ -346,28 +346,28 @@ namespace Unity.BossRoom.Gameplay.UserInput
         }
 
         /// <summary>
-        /// When you right-click on something you will want to do contextually different things. For example you might attack an enemy,
-        /// but revive a friend. You might also decide to do nothing (e.g. right-clicking on a friend who hasn't FAINTED).
+        /// 当你右键点击某物时，你会希望根据上下文做不同的事情。例如你可能攻击敌人，但复活朋友。
+        /// 你也可能决定什么都不做（例如右键点击一个尚未进入 FAINTED（昏迷）状态的朋友）。
         /// </summary>
-        /// <param name="hit">The Transform of the entity we clicked on, or null if none.</param>
-        /// <param name="actionID">The Action to build for</param>
-        /// <param name="triggerStyle">How did this skill play get triggered? Mouse, Keyboard, UI etc.</param>
-        /// <param name="resultData">Out parameter that will be filled with the resulting action, if any.</param>
-        /// <returns>true if we should play an action, false otherwise. </returns>
+        /// <param name="hit">我们点击到的实体的 Transform，若没有则为 null。</param>
+        /// <param name="actionID">要构建的动作</param>
+        /// <param name="triggerStyle">这个技能播放是如何被触发的？鼠标、键盘、UI 等等。</param>
+        /// <param name="resultData">输出参数，若存在结果动作则用其结果填充。</param>
+        /// <returns>如果应该播放一个动作则返回 true，否则返回 false。</returns>
         bool GetActionRequestForTarget(Transform hit, ActionID actionID, SkillTriggerStyle triggerStyle, out ActionRequestData resultData)
         {
             resultData = new ActionRequestData();
 
             var targetNetObj = hit != null ? hit.GetComponentInParent<NetworkObject>() : null;
 
-            //if we can't get our target from the submitted hit transform, get it from our stateful target in our ServerCharacter.
+            //如果我们无法从传入的命中 Transform 获取目标，则从 ServerCharacter 中的有状态目标获取。
             if (!targetNetObj && !GameDataSource.Instance.GetActionPrototypeByID(actionID).IsGeneralTargetAction)
             {
                 ulong targetId = m_ServerCharacter.TargetId.Value;
                 NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(targetId, out targetNetObj);
             }
 
-            //sanity check that this is indeed a valid target.
+            //健全性检查：确认这确实是一个有效目标。
             if (targetNetObj == null || !ActionUtils.IsValidTarget(targetNetObj.NetworkObjectId))
             {
                 return false;
@@ -375,12 +375,12 @@ namespace Unity.BossRoom.Gameplay.UserInput
 
             if (targetNetObj.TryGetComponent<ServerCharacter>(out var serverCharacter))
             {
-                //Skill1 may be contextually overridden if it was generated from a mouse-click.
+                //如果 Skill1 是由鼠标点击产生的，则可能会在上下文上被覆盖。
                 if (actionID == CharacterClass.Skill1.ActionID && triggerStyle == SkillTriggerStyle.MouseClick)
                 {
                     if (!serverCharacter.IsNpc && serverCharacter.LifeState == LifeState.Fainted)
                     {
-                        //right-clicked on a downed ally--change the skill play to Revive.
+                        //右键点击了倒下的队友——把这个技能改为复活（Revive）。
                         actionID = GameDataSource.Instance.ReviveActionPrototype.ActionID;
                     }
                 }
@@ -396,7 +396,7 @@ namespace Unity.BossRoom.Gameplay.UserInput
                 targetHitPoint = targetNetObj.transform.position;
             }
 
-            // record our target in case this action uses that info (non-targeted attacks will ignore this)
+            // 记录我们的目标，以防该动作要用到这个信息（无目标攻击会忽略它）
             resultData.ActionID = actionID;
             resultData.TargetIds = new ulong[] { targetNetObj.NetworkObjectId };
             PopulateSkillRequest(targetHitPoint, actionID, ref resultData);
@@ -404,30 +404,30 @@ namespace Unity.BossRoom.Gameplay.UserInput
         }
 
         /// <summary>
-        /// Populates the ActionRequestData with additional information. The TargetIds of the action should already be set before calling this.
+        /// 用额外信息填充 ActionRequestData。调用此方法之前，动作的 TargetIds 应当已经设置好。
         /// </summary>
-        /// <param name="hitPoint">The point in world space where the click ray hit the target.</param>
-        /// <param name="actionID">The action to perform (will be stamped on the resultData)</param>
-        /// <param name="resultData">The ActionRequestData to be filled out with additional information.</param>
+        /// <param name="hitPoint">点击射线命中目标的世界空间坐标点。</param>
+        /// <param name="actionID">要执行的动作（会被写入 resultData）</param>
+        /// <param name="resultData">将被填充额外信息的 ActionRequestData。</param>
         void PopulateSkillRequest(Vector3 hitPoint, ActionID actionID, ref ActionRequestData resultData)
         {
             resultData.ActionID = actionID;
             var actionConfig = GameDataSource.Instance.GetActionPrototypeByID(actionID).Config;
 
-            //most skill types should implicitly close distance. The ones that don't are explicitly set to false in the following switch.
+            //大多数技能类型都应隐式地拉近距离。不这么做的技能会在下面的 switch 中被显式设为 false。
             resultData.ShouldClose = true;
 
-            // figure out the Direction in case we want to send it
+            // 计算方向（以备需要发送时使用）
             Vector3 offset = hitPoint - m_PhysicsWrapper.Transform.position;
             offset.y = 0;
             Vector3 direction = offset.normalized;
 
             switch (actionConfig.Logic)
             {
-                //for projectile logic, infer the direction from the click position.
+                //对于抛射物（projectile）逻辑，从点击位置推断方向。
                 case ActionLogic.LaunchProjectile:
                     resultData.Direction = direction;
-                    resultData.ShouldClose = false; //why? Because you could be lining up a shot, hoping to hit other people between you and your target. Moving you would be quite invasive.
+                    resultData.ShouldClose = false; //为什么？因为你可能在瞄准一条射击线，希望能击中你和目标之间的其他人。让你移动过去会显得很打扰。
                     return;
                 case ActionLogic.Melee:
                     resultData.Direction = direction;
@@ -452,11 +452,11 @@ namespace Unity.BossRoom.Gameplay.UserInput
         }
 
         /// <summary>
-        /// Request an action be performed. This will occur on the next FixedUpdate.
+        /// 请求执行某个动作。这会在下一次 FixedUpdate 时发生。
         /// </summary>
-        /// <param name="actionID"> The action you'd like to perform. </param>
-        /// <param name="triggerStyle"> What input style triggered this action. </param>
-        /// <param name="targetId"> NetworkObjectId of target. </param>
+        /// <param name="actionID"> 你希望执行的动作。 </param>
+        /// <param name="triggerStyle"> 触发该动作的输入方式。 </param>
+        /// <param name="targetId"> 目标的 NetworkObjectId。 </param>
         public void RequestAction(ActionID actionID, SkillTriggerStyle triggerStyle, ulong targetId = 0)
         {
             Assert.IsNotNull(GameDataSource.Instance.GetActionPrototypeByID(actionID),
@@ -517,8 +517,8 @@ namespace Unity.BossRoom.Gameplay.UserInput
 
             if (!EventSystem.current.IsPointerOverGameObject() && m_CurrentSkillInput == null)
             {
-                //IsPointerOverGameObject() is a simple way to determine if the mouse is over a UI element. If it is, we don't perform mouse input logic,
-                //to model the button "blocking" mouse clicks from falling through and interacting with the world.
+                //IsPointerOverGameObject() 是判断鼠标是否位于 UI 元素上的一种简单方法。如果位于 UI 上，我们就不执行鼠标输入逻辑，
+                //以模拟按钮“阻挡”鼠标点击、不让点击穿透到世界中并与之交互的效果。
 
                 if (Input.GetMouseButtonDown(1))
                 {
@@ -548,7 +548,7 @@ namespace Unity.BossRoom.Gameplay.UserInput
             var isSelectable = true;
             if (isHoldingNetworkObject)
             {
-                // show drop!
+                // 显示为丢弃（drop）！
 
                 actionState1.actionID = GameDataSource.Instance.DropActionPrototype.ActionID;
             }
@@ -557,7 +557,7 @@ namespace Unity.BossRoom.Gameplay.UserInput
                     && selection.TryGetComponent(out PickUpState pickUpState))
                )
             {
-                // special case: targeting a pickup-able item or holding a pickup object
+                // 特殊情况：目标是一个可拾取的物品，或者正持有某个可拾取对象
 
                 actionState1.actionID = GameDataSource.Instance.PickUpActionPrototype.ActionID;
             }
@@ -567,9 +567,9 @@ namespace Unity.BossRoom.Gameplay.UserInput
                 && selection.TryGetComponent(out ServerCharacter charState)
                 && !charState.IsNpc)
             {
-                // special case: when we have a player selected, we change the meaning of the basic action
-                // we have another player selected! In that case we want to reflect that our basic Action is a Revive, not an attack!
-                // But we need to know if the player is alive... if so, the button should be disabled (for better player communication)
+                // 特殊情况：当我们选中了一名玩家时，会改变基础动作的含义
+                // 我们选中了另一名玩家！这种情况下我们希望体现基础动作是复活（Revive）而不是攻击！
+                // 但我们还需要知道该玩家是否存活……如果存活，按钮应被禁用（以便更好地向玩家传达信息）
 
                 actionState1.actionID = GameDataSource.Instance.ReviveActionPrototype.ActionID;
                 isSelectable = charState.NetLifeState.LifeState.Value != LifeState.Alive;

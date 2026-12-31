@@ -3,17 +3,17 @@ using System;
 namespace Unity.BossRoom.Gameplay.GameplayObjects
 {
     /// <summary>
-    /// Entities that are Targetable by Skills should have their shared NetworkState component implement this interface.
+    /// 可被技能（Skill）作为目标选中的实体，其共享的 NetworkState 组件应实现此接口。
     /// </summary>
     public interface ITargetable
     {
         /// <summary>
-        /// Is this targetable entity an Npc or a Pc?
+        /// 这个可被选为目标的目标实体是 Npc 还是 Pc？
         /// </summary>
         bool IsNpc { get; }
 
         /// <summary>
-        /// Is this Target currently valid.
+        /// 这个目标当前是否有效。
         /// </summary>
         bool IsValidTarget { get; }
     }

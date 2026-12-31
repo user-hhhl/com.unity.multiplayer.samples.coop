@@ -7,11 +7,10 @@ using VContainer;
 namespace Unity.BossRoom.ConnectionManagement
 {
     /// <summary>
-    /// Connection state corresponding to a client attempting to reconnect to a server. It will try to reconnect a
-    /// number of times defined by the ConnectionManager's NbReconnectAttempts property. If it succeeds, it will
-    /// transition to the ClientConnected state. If not, it will transition to the Offline state. If given a disconnect
-    /// reason first, depending on the reason given, may not try to reconnect again and transition directly to the
-    /// Offline state.
+    /// 对应客户端尝试重新连接到服务器时的连接状态。它会按照 ConnectionManager 的 NbReconnectAttempts 属性
+    /// 定义的次数尝试重连。如果成功，会切换到 ClientConnected 状态；如果失败，会切换到 Offline 状态。
+    /// 如果一开始就收到了断开连接的原因，则视具体原因而定，可能不再尝试重连，而是直接切换到
+    /// Offline 状态。
     /// </summary>
     class ClientReconnectingState : ClientConnectingState
     {
@@ -90,10 +89,10 @@ namespace Unity.BossRoom.ConnectionManagement
 
         IEnumerator ReconnectCoroutine()
         {
-            // If not on first attempt, wait some time before trying again, so that if the issue causing the disconnect
-            // is temporary, it has time to fix itself before we try again. Here we are using a simple fixed cooldown
-            // but we could want to use exponential backoff instead, to wait a longer time between each failed attempt.
-            // See https://en.wikipedia.org/wiki/Exponential_backoff
+            // 如果不是第一次尝试，则在重试之前等待一段时间，这样如果导致断开的原因只是暂时的，
+            // 它就有时间在重试前自行恢复。这里我们使用简单的固定冷却时间，
+            // 但也可以改用指数退避（exponential backoff），让每次失败尝试之间的等待时间更长。
+            // 参见 https://en.wikipedia.org/wiki/Exponential_backoff
             if (m_NbAttempts > 0)
             {
                 yield return new WaitForSeconds(k_TimeBetweenAttempts);
@@ -103,13 +102,13 @@ namespace Unity.BossRoom.ConnectionManagement
 
             m_ConnectionManager.NetworkManager.Shutdown();
 
-            yield return new WaitWhile(() => m_ConnectionManager.NetworkManager.ShutdownInProgress); // wait until NetworkManager completes shutting down
+            yield return new WaitWhile(() => m_ConnectionManager.NetworkManager.ShutdownInProgress); // 等待 NetworkManager 完成关闭
             Debug.Log($"Reconnecting attempt {m_NbAttempts + 1}/{m_ConnectionManager.NbReconnectAttempts}...");
             m_ReconnectMessagePublisher.Publish(new ReconnectMessage(m_NbAttempts, m_ConnectionManager.NbReconnectAttempts));
 
-            // If first attempt, wait some time before attempting to reconnect to give time to services to update
-            // (i.e. if in a Lobby and the host shuts down unexpectedly, this will give enough time for the lobby to be
-            // properly deleted so that we don't reconnect to an empty lobby
+            // 如果是第一次尝试，则在尝试重连之前等待一段时间，给各项服务留出更新时间
+            // （也就是说，如果身处某个大厅而主机意外关闭，这能留出足够时间让大厅被
+            // 正确删除，从而避免我们重连到一个空大厅
             if (m_NbAttempts == 0)
             {
                 yield return new WaitForSeconds(k_TimeBeforeFirstAttempt);
@@ -121,7 +120,7 @@ namespace Unity.BossRoom.ConnectionManagement
 
             if (!reconnectingSetupTask.IsFaulted && reconnectingSetupTask.Result.success)
             {
-                // If this fails, the OnClientDisconnect callback will be invoked by Netcode
+                // 如果这一步失败，Netcode 会触发 OnClientDisconnect 回调
                 var connectingTask = ConnectClientAsync();
                 yield return new WaitUntil(() => connectingTask.IsCompleted);
             }
@@ -129,13 +128,14 @@ namespace Unity.BossRoom.ConnectionManagement
             {
                 if (!reconnectingSetupTask.Result.shouldTryAgain)
                 {
-                    // setting number of attempts to max so no new attempts are made
+                    // 把尝试次数设为最大值，这样就不会再有新的尝试
                     m_NbAttempts = m_ConnectionManager.NbReconnectAttempts;
                 }
-                // Calling OnClientDisconnect to mark this attempt as failed and either start a new one or give up
-                // and return to the Offline state
+                // 调用 OnClientDisconnect 把本次尝试标记为失败，并开启下一次尝试，
+                // 或者放弃重连并回到 Offline 状态
                 OnClientDisconnect(0);
             }
         }
     }
 }
+

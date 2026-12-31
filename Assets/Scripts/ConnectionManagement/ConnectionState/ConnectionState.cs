@@ -7,7 +7,7 @@ using VContainer;
 namespace Unity.BossRoom.ConnectionManagement
 {
     /// <summary>
-    /// Base class representing a connection state.
+    /// 表示一种连接状态的基类。
     /// </summary>
     abstract class ConnectionState
     {

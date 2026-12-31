@@ -6,27 +6,27 @@ using UnityEngine;
 namespace Unity.BossRoom.Gameplay.Actions
 {
     /// <summary>
-    /// Action that represents a swing of a melee weapon. It is not explicitly targeted, but rather detects the foe that was hit with a physics check.
+    /// 表示“挥动近战武器”的 Action。它不是显式指定目标的，而是通过物理检测来发现被击中的敌人。
     /// </summary>
     /// <remarks>
-    /// Q: Why do we DetectFoe twice, once in Start, once when we actually connect?
-    /// A: The weapon swing doesn't happen instantaneously. We want to broadcast the action to other clients as fast as possible to minimize latency,
-    ///    but this poses a conundrum. At the moment the swing starts, you don't know for sure if you've hit anybody yet. There are a few possible resolutions to this:
-    ///      1. Do the DetectFoe operation once--in Start.
-    ///         Pros: Simple! Only one physics cast per swing--saves on perf.
-    ///         Cons: Is unfair. You can step out of the swing of an attack, but no matter how far you go, you'll still be hit. The reverse is also true--you can
-    ///               "step into an attack", and it won't affect you. This will feel terrible to the attacker.
-    ///      2. Do the DetectFoe operation once--in Update. Send a separate RPC to the targeted entity telling it to play its hit react.
-    ///         Pros: Always shows the correct behavior. The entity that gets hit plays its hit react (if any).
-    ///         Cons: You need another RPC. Adds code complexity and bandwidth. You also don't have enough information when you start visualizing the swing on
-    ///               the client to do any intelligent animation handshaking. If your server->client latency is even a little uneven, your "attack" animation
-    ///               won't line up correctly with the hit react, making combat look floaty and disjointed.
-    ///      3. Do the DetectFoe operation twice, once in Start and once in Update.
-    ///         Pros: Is fair--you do the hit-detect at the moment of the swing striking home. And will generally play the hit react on the right target.
-    ///         Cons: Requires more complicated visualization logic. The initial broadcast foe can only ever be treated as a "hint". The graphics logic
-    ///               needs to do its own range checking to pick the best candidate to play the hit react on.
+    /// 问：为什么我们要做两次 DetectFoe，一次在 Start，一次在真正命中的时候？
+    /// 答：武器挥砍不是瞬间发生的。我们希望尽快把这个动作广播给其他客户端，以尽量降低延迟，
+    ///    但这带来了一个难题：在挥砍开始的那一刻，你还不确定到底有没有打中任何人。有几种可能的解决方式：
+    ///      1. 只做一次 DetectFoe——在 Start 里做。
+    ///         优点：简单！每次挥砍只做一次物理检测——省性能。
+    ///         缺点：不公平。你可以走出攻击范围，但无论走多远，仍然会被打中。反过来也一样——你可以
+    ///               “走进攻击范围”，却不会受到影响。这会让攻击者觉得手感很糟。
+    ///      2. 只做一次 DetectFoe——在 Update 里做。单独发一个 RPC 给被命中的实体，让它播放受击反应。
+    ///         优点：始终表现正确。被击中的实体播放它自己的受击反应（如果有）。
+    ///         缺点：需要额外的 RPC，增加代码复杂度和带宽。而且在客户端开始播放挥砍表现时，你掌握的信息
+    ///               不足以做智能的动画衔接。只要服务器→客户端的延迟稍微有点不均匀，你的“攻击”动画就
+    ///               无法和受击反应正确对齐，战斗看起来会飘、会脱节。
+    ///      3. 做两次 DetectFoe，一次在 Start，一次在 Update。
+    ///         优点：公平——在挥砍真正命中的那一刻做命中检测。而且通常能在正确的目标身上播放受击反应。
+    ///         缺点：表现层逻辑更复杂。最初广播的目标只能当作“提示”。表现层逻辑需要自己做距离检查，
+    ///               来挑出最合适的候选目标播放受击反应。
     ///
-    /// As so often happens in networked games (and games in general), there's no perfect solution--just sets of tradeoffs. For our example, we're showing option "3".
+    /// 正如联网游戏（以及一般游戏）中常见的那样，没有完美的方案——只有一组组取舍。在我们的示例里，我们展示的是方案 3。
     /// </remarks>
     [CreateAssetMenu(menuName = "BossRoom/Actions/Melee Action")]
     public partial class MeleeAction : Action
@@ -44,7 +44,7 @@ namespace Unity.BossRoom.Gameplay.Actions
                 Data.TargetIds = new ulong[] { foe.NetworkObjectId };
             }
 
-            // snap to face the right direction
+            // 立刻转向正确的方向
             if (Data.Direction != Vector3.zero)
             {
                 serverCharacter.physicsWrapper.Transform.forward = Data.Direction;
@@ -80,7 +80,7 @@ namespace Unity.BossRoom.Gameplay.Actions
         }
 
         /// <summary>
-        /// Returns the ServerCharacter of the foe we hit, or null if none found.
+        /// 返回我们击中的敌人的 ServerCharacter；如果没找到则返回 null。
         /// </summary>
         /// <returns></returns>
         private IDamageable DetectFoe(ServerCharacter parent, ulong foeHint = 0)
@@ -89,15 +89,14 @@ namespace Unity.BossRoom.Gameplay.Actions
         }
 
         /// <summary>
-        /// Utility used by Actions to perform Melee attacks. Performs a melee hit-test
-        /// and then looks through the results to find an alive target, preferring the provided
-        /// enemy.
+        /// 供 Action 执行近战攻击时使用的工具函数。做一次近战命中检测，
+        /// 然后遍历结果找出存活的目标，优先选择传入的“提示敌人”。
         /// </summary>
-        /// <param name="isNPC">true if the attacker is an NPC (and therefore should hit PCs). False for the reverse.</param>
-        /// <param name="ourCollider">The collider of the attacking GameObject.</param>
-        /// <param name="meleeRange">The range in meters to check for foes.</param>
-        /// <param name="preferredTargetNetworkId">The NetworkObjectId of our preferred foe, or 0 if no preference</param>
-        /// <returns>ideal target's IDamageable, or null if no valid target found</returns>
+        /// <param name="isNPC">攻击者是 NPC 时为 true（因此应该打玩家）。反过来则为 false。</param>
+        /// <param name="ourCollider">发起攻击的 GameObject 的碰撞体。</param>
+        /// <param name="meleeRange">检测敌人的范围，单位米。</param>
+        /// <param name="preferredTargetNetworkId">我们优先选择的目标的 NetworkObjectId；没有偏好则传 0。</param>
+        /// <returns>理想目标的 IDamageable；如果没有找到有效目标则返回 null。</returns>
         public static IDamageable GetIdealMeleeFoe(bool isNPC, Collider ourCollider, float meleeRange, ulong preferredTargetNetworkId)
         {
             RaycastHit[] results;
@@ -105,9 +104,9 @@ namespace Unity.BossRoom.Gameplay.Actions
 
             IDamageable foundFoe = null;
 
-            //everything that got hit by the raycast should have an IDamageable component, so we can retrieve that and see if they're appropriate targets.
-            //we always prefer the hinted foe. If he's still in range, he should take the damage, because he's who the client visualization
-            //system will play the hit-react on (in case there's any ambiguity).
+            // 被射线检测击中的物体都应该带有 IDamageable 组件，所以我们可以取到它，判断是否是合适的目标。
+            // 我们总是优先选择被提示的敌人。如果它还在范围内，就应该由它承受伤害，因为客户端表现系统
+            // 会在它身上播放受击反应（以免产生歧义）。
             for (int i = 0; i < numResults; i++)
             {
                 var damageable = results[i].collider.GetComponent<IDamageable>();

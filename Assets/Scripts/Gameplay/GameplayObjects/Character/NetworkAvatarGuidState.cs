@@ -9,7 +9,7 @@ using Avatar = Unity.BossRoom.Gameplay.Configuration.Avatar;
 namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
 {
     /// <summary>
-    /// NetworkBehaviour component to send/receive GUIDs from server to clients.
+    /// 用于在服务器与客户端之间发送/接收 GUID 的 NetworkBehaviour 组件。
     /// </summary>
     public class NetworkAvatarGuidState : NetworkBehaviour
     {
@@ -44,11 +44,11 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
         {
             if (guid.Equals(Guid.Empty))
             {
-                // not a valid Guid
+                // 不是有效的 Guid
                 return;
             }
 
-            // based on the Guid received, Avatar is fetched from AvatarRegistry
+            // 根据收到的 Guid，从 AvatarRegistry 中取出对应的 Avatar
             if (!m_AvatarRegistry.TryGetAvatar(guid, out var avatar))
             {
                 Debug.LogError("Avatar not found!");
@@ -57,7 +57,7 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
 
             if (m_Avatar != null)
             {
-                // already set, this is an idempotent call, we don't want to Instantiate twice
+                // 已经设置过了，这是一个幂等调用，我们不希望实例化两次
                 return;
             }
 

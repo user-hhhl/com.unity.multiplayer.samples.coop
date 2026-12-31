@@ -12,7 +12,7 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects
     }
 
     /// <summary>
-    /// MonoBehaviour containing only one NetworkVariable of type LifeState which represents this object's life state.
+    /// 只包含一个 LifeState 类型的 NetworkVariable 的 MonoBehaviour，它表示该对象的生命状态。
     /// </summary>
     public class NetworkLifeState : NetworkBehaviour
     {
@@ -23,7 +23,7 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         /// <summary>
-        /// Indicates whether this character is in "god mode" (cannot be damaged).
+        /// 表示该角色是否处于"上帝模式"（无法受到伤害）。
         /// </summary>
         public NetworkVariable<bool> IsGodMode { get; } = new NetworkVariable<bool>(false);
 #endif

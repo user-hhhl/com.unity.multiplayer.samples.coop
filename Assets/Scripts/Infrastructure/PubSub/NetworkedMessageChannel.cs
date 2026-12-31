@@ -7,8 +7,8 @@ using VContainer;
 namespace Unity.BossRoom.Infrastructure
 {
     /// <summary>
-    /// This type of message channel allows the server to publish a message that will be sent to clients as well as
-    /// being published locally. Clients and the server both can subscribe to it.
+    /// 这种类型的消息通道允许服务器发布一条消息，该消息既会发送给客户端，
+    /// 也会在本地发布。客户端和服务器都可以订阅它。
     /// </summary>
     /// <typeparam name="T"></typeparam>
     public class NetworkedMessageChannel<T> : MessageChannel<T> where T : unmanaged, INetworkSerializeByMemcpy
@@ -52,7 +52,7 @@ namespace Unity.BossRoom.Infrastructure
 
         void RegisterHandler()
         {
-            // Only register message handler on clients
+            // 只在客户端注册消息处理程序
             if (!m_NetworkManager.IsServer)
             {
                 m_NetworkManager.CustomMessagingManager.RegisterNamedMessageHandler(m_Name, ReceiveMessageThroughNetwork);
@@ -63,7 +63,7 @@ namespace Unity.BossRoom.Infrastructure
         {
             if (m_NetworkManager.IsServer)
             {
-                // send message to clients, then publish locally
+                // 先把消息发送给客户端，然后在本地发布
                 SendMessageThroughNetwork(message);
                 base.Publish(message);
             }
@@ -75,8 +75,8 @@ namespace Unity.BossRoom.Infrastructure
 
         void SendMessageThroughNetwork(T message)
         {
-            // Avoid throwing an exception if you are in the middle of shutting down and either
-            // NetworkManager no longer exists or the CustomMessagingManager no longer exists.
+            // 避免在正在关闭的过程中抛出异常，此时可能 NetworkManager 已不存在，
+            // 或者 CustomMessagingManager 已不存在。
             if (m_NetworkManager == null || m_NetworkManager.CustomMessagingManager == null)
             {
                 return;

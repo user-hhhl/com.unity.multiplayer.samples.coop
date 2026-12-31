@@ -11,16 +11,16 @@ namespace Unity.BossRoom.ConnectionManagement
     public enum ConnectStatus
     {
         Undefined,
-        Success,                  //client successfully connected. This may also be a successful reconnect.
-        ServerFull,               //can't join, server is already at capacity.
-        LoggedInAgain,            //logged in on a separate client, causing this one to be kicked out.
-        UserRequestedDisconnect,  //Intentional Disconnect triggered by the user.
-        GenericDisconnect,        //server disconnected, but no specific reason given.
-        Reconnecting,             //client lost connection and is attempting to reconnect.
-        IncompatibleBuildType,    //client build type is incompatible with server.
-        HostEndedSession,         //host intentionally ended the session.
-        StartHostFailed,          // server failed to bind
-        StartClientFailed         // failed to connect to server and/or invalid network endpoint
+        Success,                  // 客户端连接成功。也可能表示重连成功。
+        ServerFull,               // 无法加入，服务器已达到人数上限。
+        LoggedInAgain,            // 在另一个客户端上登录，导致当前客户端被踢出。
+        UserRequestedDisconnect,  // 用户主动触发的断开连接。
+        GenericDisconnect,        // 服务器断开了连接，但没有给出具体原因。
+        Reconnecting,             // 客户端丢失了连接，正在尝试重连。
+        IncompatibleBuildType,    // 客户端构建类型与服务器不兼容。
+        HostEndedSession,         // 主机主动结束了本次会话。
+        StartHostFailed,          // 服务器绑定端口失败
+        StartClientFailed         // 连接服务器失败，和/或网络端点无效
     }
 
     public struct ReconnectMessage
@@ -50,8 +50,8 @@ namespace Unity.BossRoom.ConnectionManagement
     }
 
     /// <summary>
-    /// This state machine handles connection through the NetworkManager. It is responsible for listening to
-    /// NetworkManger callbacks and other outside calls and redirecting them to the current ConnectionState object.
+    /// 这个状态机通过 NetworkManager 处理连接。它负责监听 NetworkManager 的回调以及外部的其他调用，
+    /// 并把它们转发给当前的 ConnectionState 对象。
     /// </summary>
     public class ConnectionManager : MonoBehaviour
     {
@@ -148,7 +148,7 @@ namespace Unity.BossRoom.ConnectionManagement
             m_CurrentState.OnTransportFailure();
         }
 
-        void OnServerStopped(bool _) // we don't need this parameter as the ConnectionState already carries the relevant information
+        void OnServerStopped(bool _) // 我们不需要这个参数，因为 ConnectionState 已经携带了相关信息
         {
             m_CurrentState.OnServerStopped();
         }

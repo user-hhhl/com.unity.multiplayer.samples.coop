@@ -90,12 +90,12 @@ namespace Unity.BossRoom.UnityServices.Auth
                 var reason = e.InnerException == null ? e.Message : $"{e.Message} ({e.InnerException.Message})";
                 m_UnityServiceErrorMessagePublisher.Publish(new UnityServiceErrorMessage("Authentication Error", reason, UnityServiceErrorMessage.Service.Authentication, e));
 
-                //not rethrowing for authentication exceptions - any failure to authenticate is considered "handled failure"
+                //身份验证异常不重新抛出 —— 任何身份验证失败都被视为"已处理的失败"
                 return false;
             }
             catch (Exception e)
             {
-                //all other exceptions should still bubble up as unhandled ones
+                //所有其他异常仍应作为未处理异常向上冒泡
                 var reason = e.InnerException == null ? e.Message : $"{e.Message} ({e.InnerException.Message})";
                 m_UnityServiceErrorMessagePublisher.Publish(new UnityServiceErrorMessage("Authentication Error", reason, UnityServiceErrorMessage.Service.Authentication, e));
                 throw;

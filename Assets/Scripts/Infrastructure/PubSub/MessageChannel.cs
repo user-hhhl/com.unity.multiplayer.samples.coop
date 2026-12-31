@@ -8,9 +8,9 @@ namespace Unity.BossRoom.Infrastructure
     {
         readonly List<Action<T>> m_MessageHandlers = new List<Action<T>>();
 
-        /// This dictionary of handlers to be either added or removed is used to prevent problems from immediate
-        /// modification of the list of subscribers. It could happen if one decides to unsubscribe in a message handler
-        /// etc.A true value means this handler should be added, and a false one means it should be removed
+        /// 这个待添加或待移除的处理程序字典，用于避免对订阅者列表的直接修改所引发的问题。
+        /// 例如，当有人在消息处理程序内部取消订阅时就可能发生这种情况。
+        /// 值为 true 表示应添加该处理程序，值为 false 表示应移除它
         readonly Dictionary<Action<T>, bool> m_PendingHandlers = new Dictionary<Action<T>, bool>();
 
         public bool IsDisposed { get; private set; } = false;

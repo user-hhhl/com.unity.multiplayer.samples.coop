@@ -8,12 +8,11 @@ using VContainer;
 namespace Unity.BossRoom.Gameplay.GameplayObjects
 {
     /// <summary>
-    /// This class contains both client and server logic for a door that is opened when a player stands on a floor switch.
-    /// (Assign the floor switches for this door in the editor.)
-    /// Represents a door in the client. The visuals of the door animate as
-    /// "opening" and "closing", but for physics purposes this is an illusion:
-    /// whenever the door is open on the server, the door's physics are disabled,
-    /// and vice versa.
+    /// 这个类包含了"当玩家站在地板开关上时打开的门"的客户端与服务器端逻辑。
+    /// （请在编辑器中为该门指定它所对应的地板开关。）
+    /// 在客户端上它代表一扇门。门的视觉表现会以"打开"和"关闭"的动画播放，
+    /// 但从物理层面看这只是一种假象：
+    /// 只要门在服务器上是打开的，门的物理就会被禁用，反之亦然。
     /// </summary>
     public class SwitchedDoor : NetworkBehaviour
     {
@@ -53,7 +52,7 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects
 
             if (IsClient)
             {
-                // initialize visuals based on current server state (or else we default to "closed")
+                // 根据服务器当前的开关状态初始化视觉效果（否则默认就是"关闭"）
                 m_PhysicsObject.SetActive(!IsOpen.Value);
             }
 

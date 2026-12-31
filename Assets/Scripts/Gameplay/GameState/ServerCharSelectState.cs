@@ -12,7 +12,7 @@ using VContainer;
 namespace Unity.BossRoom.Gameplay.GameState
 {
     /// <summary>
-    /// Server specialization of Character Select game state.
+    /// 角色选择（Character Select）游戏状态的服务器端专用实现。
     /// </summary>
     [RequireComponent(typeof(NetcodeHooks), typeof(NetworkCharSelection))]
     public class ServerCharSelectState : GameStateBehaviour
@@ -58,30 +58,30 @@ namespace Unity.BossRoom.Gameplay.GameState
 
             if (networkCharSelection.IsLobbyClosed.Value)
             {
-                // The user tried to change their class after everything was locked in... too late! Discard this choice
+                // 在一切都已锁定之后，该玩家还试图更换职业……已经太迟了！丢弃这次选择
                 return;
             }
 
             if (newSeatIdx == -1)
             {
-                // we can't lock in with no seat
+                // 没有座位是无法锁定的
                 lockedIn = false;
             }
             else
             {
-                // see if someone has already locked-in that seat! If so, too late... discard this choice
+                // 看看是否已经有人锁定了该座位！如果有，那也太迟了……丢弃这次选择
                 foreach (NetworkCharSelection.LobbyPlayerState playerInfo in networkCharSelection.LobbyPlayers)
                 {
                     if (playerInfo.ClientId != clientId && playerInfo.SeatIdx == newSeatIdx && playerInfo.SeatState == NetworkCharSelection.SeatState.LockedIn)
                     {
-                        // somebody already locked this choice in. Stop!
-                        // Instead of granting lock request, change this player to Inactive state.
+                        // 已经有人锁定了这个选择。到此为止！
+                        // 不批准锁定请求，而是把该玩家改为 Inactive（未激活）状态。
                         networkCharSelection.LobbyPlayers[idx] = new NetworkCharSelection.LobbyPlayerState(clientId,
                             networkCharSelection.LobbyPlayers[idx].PlayerName,
                             networkCharSelection.LobbyPlayers[idx].PlayerNumber,
                             NetworkCharSelection.SeatState.Inactive);
 
-                        // then early out
+                        // 然后提前返回
                         return;
                     }
                 }
@@ -96,13 +96,13 @@ namespace Unity.BossRoom.Gameplay.GameState
 
             if (lockedIn)
             {
-                // to help the clients visually keep track of who's in what seat, we'll "kick out" any other players
-                // who were also in that seat. (Those players didn't click "Ready!" fast enough, somebody else took their seat!)
+                // 为了帮助客户端在视觉上追踪谁坐在哪个座位上，我们会把其他同样"霸占"了该座位的玩家"踢出"。
+                // （那些玩家没有足够快地点击"准备！"，座位被别人抢走了！）
                 for (int i = 0; i < networkCharSelection.LobbyPlayers.Count; ++i)
                 {
                     if (networkCharSelection.LobbyPlayers[i].SeatIdx == newSeatIdx && i != idx)
                     {
-                        // change this player to Inactive state.
+                        // 把该玩家改为 Inactive（未激活）状态。
                         networkCharSelection.LobbyPlayers[i] = new NetworkCharSelection.LobbyPlayerState(
                             networkCharSelection.LobbyPlayers[i].ClientId,
                             networkCharSelection.LobbyPlayers[i].PlayerName,
@@ -116,7 +116,7 @@ namespace Unity.BossRoom.Gameplay.GameState
         }
 
         /// <summary>
-        /// Returns the index of a client in the master LobbyPlayer list, or -1 if not found
+        /// 返回某个客户端在主 LobbyPlayer 列表中的索引，如果找不到则返回 -1
         /// </summary>
         int FindLobbyPlayerIdx(ulong clientId)
         {
@@ -129,29 +129,29 @@ namespace Unity.BossRoom.Gameplay.GameState
         }
 
         /// <summary>
-        /// Looks through all our connections and sees if everyone has locked in their choice;
-        /// if so, we lock in the whole lobby, save state, and begin the transition to gameplay
+        /// 遍历所有连接，看看是否每个人都已锁定自己的选择；
+        /// 如果是，则锁定整个大厅，保存状态，并开始过渡到游戏流程（gameplay）
         /// </summary>
         void CloseLobbyIfReady()
         {
             foreach (NetworkCharSelection.LobbyPlayerState playerInfo in networkCharSelection.LobbyPlayers)
             {
                 if (playerInfo.SeatState != NetworkCharSelection.SeatState.LockedIn)
-                    return; // nope, at least one player isn't locked in yet!
+                    return; // 不行，至少还有一名玩家尚未锁定！
             }
 
-            // everybody's ready at the same time! Lock it down!
+            // 所有人同时都准备好了！锁定大厅！
             networkCharSelection.IsLobbyClosed.Value = true;
 
-            // remember our choices so the next scene can use the info
+            // 记住大家的选择，以便下一个场景可以使用这些信息
             SaveLobbyResults();
 
-            // Delay a few seconds to give the UI time to react, then switch scenes
+            // 延迟几秒，给 UI 留出响应时间，然后再切换场景
             m_WaitToEndLobbyCoroutine = StartCoroutine(WaitToEndLobby());
         }
 
         /// <summary>
-        /// Cancels the process of closing the lobby, so that if a new player joins, they are able to chose a character.
+        /// 取消关闭大厅的流程，这样如果有新玩家加入，他们仍然可以选择角色。
         /// </summary>
         void CancelCloseLobby()
         {
@@ -170,8 +170,8 @@ namespace Unity.BossRoom.Gameplay.GameState
 
                 if (playerNetworkObject && playerNetworkObject.TryGetComponent(out PersistentPlayer persistentPlayer))
                 {
-                    // pass avatar GUID to PersistentPlayer
-                    // it'd be great to simplify this with something like a NetworkScriptableObjects :(
+                    // 将玩家化身（avatar）的 GUID 传递给 PersistentPlayer
+                    // 如果能用类似 NetworkScriptableObjects 的东西简化这一步就太好了 :(
                     persistentPlayer.NetworkAvatarGuidState.AvatarGuid.Value =
                         networkCharSelection.AvatarConfiguration[playerInfo.SeatIdx].Guid.ToNetworkGuid();
                 }
@@ -214,9 +214,9 @@ namespace Unity.BossRoom.Gameplay.GameState
 
         void OnSceneEvent(SceneEvent sceneEvent)
         {
-            // We need to filter out the event that are not a client has finished loading the scene
+            // 我们需要过滤掉那些"并非客户端已完成场景加载"的事件
             if (sceneEvent.SceneEventType != SceneEventType.LoadComplete) return;
-            // When the client finishes loading the Lobby Map, we will need to Seat it
+            // 当客户端完成大厅地图（Lobby Map）的加载后，我们需要为它安排座位
             SeatNewPlayer(sceneEvent.ClientId);
         }
 
@@ -229,7 +229,7 @@ namespace Unity.BossRoom.Gameplay.GameState
                     return possiblePlayerNumber;
                 }
             }
-            // we couldn't get a Player# for this person... which means the lobby is full!
+            // 我们没能给这个人分配到一个玩家编号……这意味着大厅已经满了！
             return -1;
         }
 
@@ -250,7 +250,7 @@ namespace Unity.BossRoom.Gameplay.GameState
 
         void SeatNewPlayer(ulong clientId)
         {
-            // If lobby is closing and waiting to start the game, cancel to allow that new player to select a character
+            // 如果大厅正在关闭并等待开始游戏，则取消该流程，好让新玩家能够选择角色
             if (networkCharSelection.IsLobbyClosed.Value)
             {
                 CancelCloseLobby();
@@ -262,12 +262,12 @@ namespace Unity.BossRoom.Gameplay.GameState
                 var playerData = sessionPlayerData.Value;
                 if (playerData.PlayerNumber == -1 || !IsPlayerNumberAvailable(playerData.PlayerNumber))
                 {
-                    // If no player num already assigned or if player num is no longer available, get an available one.
+                    // 如果尚未分配玩家编号，或者原编号已不再可用，则取一个可用的编号。
                     playerData.PlayerNumber = GetAvailablePlayerNumber();
                 }
                 if (playerData.PlayerNumber == -1)
                 {
-                    // Sanity check. We ran out of seats... there was no room!
+                    // 合理性检查。座位已经用完了……没有空位了！
                     throw new Exception($"we shouldn't be here, connection approval should have refused this connection already for client ID {clientId} and player num {playerData.PlayerNumber}");
                 }
 
@@ -278,7 +278,7 @@ namespace Unity.BossRoom.Gameplay.GameState
 
         void OnClientDisconnectCallback(ulong clientId)
         {
-            // clear this client's PlayerNumber and any associated visuals (so other players know they're gone).
+            // 清除该客户端的 PlayerNumber 及任何相关联的视觉效果（好让其他玩家知道他已经离开了）。
             for (int i = 0; i < networkCharSelection.LobbyPlayers.Count; ++i)
             {
                 if (networkCharSelection.LobbyPlayers[i].ClientId == clientId)
@@ -290,7 +290,7 @@ namespace Unity.BossRoom.Gameplay.GameState
 
             if (!networkCharSelection.IsLobbyClosed.Value)
             {
-                // If the lobby is not already closing, close if the remaining players are all ready
+                // 如果大厅尚未在关闭流程中，那么在剩余玩家全部准备就绪时关闭它
                 CloseLobbyIfReady();
             }
         }

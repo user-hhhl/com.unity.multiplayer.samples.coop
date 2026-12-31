@@ -51,7 +51,7 @@ namespace Unity.BossRoom.Gameplay.GameState
 
         protected override void OnDestroy()
         {
-            //clear actions pool
+            //清空动作池（action pool）
             ActionFactory.PurgePooledActions();
             m_PersistentGameState.Reset();
 

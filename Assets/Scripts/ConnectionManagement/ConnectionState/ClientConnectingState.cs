@@ -5,8 +5,8 @@ using UnityEngine;
 namespace Unity.BossRoom.ConnectionManagement
 {
     /// <summary>
-    /// Connection state corresponding to when a client is attempting to connect to a server. Starts the client when
-    /// entering. If successful, transitions to the ClientConnected state. If not, transitions to the Offline state.
+    /// 对应于客户端正在尝试连接到服务器时的连接状态。进入时启动客户端。
+    /// 如果成功，则转换为 ClientConnected 状态。如果失败，则转换为 Offline 状态。
     /// </summary>
     class ClientConnectingState : OnlineState
     {
@@ -35,7 +35,7 @@ namespace Unity.BossRoom.ConnectionManagement
 
         public override void OnClientDisconnect(ulong _)
         {
-            // client ID is for sure ours here
+            // 这里的 client ID 确定是我们自己的
             StartingClientFailed();
         }
 
@@ -59,10 +59,10 @@ namespace Unity.BossRoom.ConnectionManagement
         {
             try
             {
-                // Setup NGO with current connection method
+                // 使用当前的连接方式配置 NGO
                 await m_ConnectionMethod.SetupClientConnectionAsync();
 
-                // NGO's StartClient launches everything
+                // NGO 的 StartClient 会启动所有流程
                 if (!m_ConnectionManager.NetworkManager.StartClient())
                 {
                     throw new Exception("NetworkManager StartClient failed");

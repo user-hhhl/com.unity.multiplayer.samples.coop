@@ -10,7 +10,7 @@ using UnityEngine;
 namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
 {
     /// <summary>
-    /// <see cref="ClientCharacter"/> is responsible for displaying a character on the client's screen based on state information sent by the server.
+    /// <see cref="ClientCharacter"/> 负责根据服务器发送的状态信息，在客户端的屏幕上显示角色。
     /// </summary>
     public class ClientCharacter : NetworkBehaviour
     {
@@ -21,22 +21,22 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
         VisualizationConfiguration m_VisualizationConfiguration;
 
         /// <summary>
-        /// Returns a reference to the active Animator for this visualization
+        /// 返回该可视化对象当前使用的 Animator 的引用
         /// </summary>
         public Animator OurAnimator => m_ClientVisualsAnimator;
 
         /// <summary>
-        /// Returns the targeting-reticule prefab for this character visualization
+        /// 返回该角色可视化对象所使用的瞄准准星（targeting-reticule）预制体（prefab）
         /// </summary>
         public GameObject TargetReticulePrefab => m_VisualizationConfiguration.TargetReticule;
 
         /// <summary>
-        /// Returns the Material to plug into the reticule when the selected entity is hostile
+        /// 返回当被选中的实体为敌对时，用于准星的材质（Material）
         /// </summary>
         public Material ReticuleHostileMat => m_VisualizationConfiguration.ReticuleHostileMat;
 
         /// <summary>
-        /// Returns the Material to plug into the reticule when the selected entity is friendly
+        /// 返回当被选中的实体为友方时，用于准星的材质（Material）
         /// </summary>
         public Material ReticuleFriendlyMat => m_VisualizationConfiguration.ReticuleFriendlyMat;
 
@@ -56,7 +56,7 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
 
         RotationLerper m_RotationLerper;
 
-        // this value suffices for both positional and rotational interpolations; one may have a constant value for each
+        // 这个数值同时适用于位置插值和旋转插值；两者可以各自取一个固定的常量值
         const float k_LerpTime = 0.08f;
 
         Vector3 m_LerpedPosition;
@@ -66,9 +66,9 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
         float m_CurrentSpeed;
 
         /// <summary>
-        /// /// Server to Client RPC that broadcasts this action play to all clients.
+        /// /// 从服务器到客户端的 RPC，用于向所有客户端广播播放这个动作。
         /// </summary>
-        /// <param name="data"> Data about which action to play and its associated details. </param>
+        /// <param name="data"> 关于要播放哪个动作以及其相关细节的数据。 </param>
         [Rpc(SendTo.ClientsAndHost)]
         public void ClientPlayActionRpc(ActionRequestData data)
         {
@@ -77,7 +77,7 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
         }
 
         /// <summary>
-        /// This RPC is invoked on the client when the active action FXs need to be cancelled (e.g. when the character has been stunned)
+        /// 当当前生效的动作特效（FX）需要被取消时（例如角色被击晕时），该 RPC 会在客户端上被调用
         /// </summary>
         [Rpc(SendTo.ClientsAndHost)]
         public void ClientCancelAllActionsRpc()
@@ -86,7 +86,7 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
         }
 
         /// <summary>
-        /// This RPC is invoked on the client when active action FXs of a certain type need to be cancelled (e.g. when the Stealth action ends)
+        /// 当某一特定类型的当前生效动作特效需要被取消时（例如潜行（Stealth）动作结束时），该 RPC 会在客户端上被调用
         /// </summary>
         [Rpc(SendTo.ClientsAndHost)]
         public void ClientCancelActionsByPrototypeIDRpc(ActionID actionPrototypeID)
@@ -95,8 +95,8 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
         }
 
         /// <summary>
-        /// Called on all clients when this character has stopped "charging up" an attack.
-        /// Provides a value between 0 and 1 inclusive which indicates how "charged up" the attack ended up being.
+        /// 当该角色停止为一次攻击"蓄力（charging up）"时，会在所有客户端上调用。
+        /// 它提供一个 0 到 1 之间（含两端）的数值，表示这次攻击最终"蓄力"到了什么程度。
         /// </summary>
         [Rpc(SendTo.ClientsAndHost)]
         public void ClientStopChargingUpRpc(float percentCharged)
@@ -126,13 +126,13 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
             m_ServerCharacter.MovementStatus.OnValueChanged += OnMovementStatusChanged;
             OnMovementStatusChanged(MovementStatus.Normal, m_ServerCharacter.MovementStatus.Value);
 
-            // sync our visualization position & rotation to the most up to date version received from server
+            // 将我们可视化的位置与旋转同步到从服务器收到的最新版本
             transform.SetPositionAndRotation(serverCharacter.physicsWrapper.Transform.position,
                 serverCharacter.physicsWrapper.Transform.rotation);
             m_LerpedPosition = transform.position;
             m_LerpedRotation = transform.rotation;
 
-            // similarly, initialize start position and rotation for smooth lerping purposes
+            // 类似地，初始化起始位置与旋转，以便进行平滑插值（lerp）
             m_PositionLerper = new PositionLerper(serverCharacter.physicsWrapper.Transform.position, k_LerpTime);
             m_RotationLerper = new RotationLerper(serverCharacter.physicsWrapper.Transform.rotation, k_LerpTime);
 
@@ -147,7 +147,7 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
 
                 m_CharacterSwapper = GetComponentInChildren<CharacterSwap>();
 
-                // ...and visualize the current char-select value that we know about
+                // ……并把我们所知道的当前角色选择（char-select）结果可视化出来
                 SetAppearanceSwap();
 
                 if (m_ServerCharacter.IsOwner)
@@ -158,7 +158,7 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
 
                     if (m_ServerCharacter.TryGetComponent(out ClientInputSender inputSender))
                     {
-                        // anticipated actions will only be played on non-host, owning clients
+                        // 预测性动作（anticipated action）只会在非主机（non-host）的、拥有所有权（ownership）的客户端上播放
                         if (!IsServer)
                         {
                             inputSender.ActionInputEvent += OnActionInput;
@@ -225,7 +225,7 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
         }
 
         /// <summary>
-        /// Returns the value we should set the Animator's "Speed" variable, given current gameplay conditions.
+        /// 根据当前的游戏状态，返回我们应当设置给 Animator 的 "Speed" 变量的值。
         /// </summary>
         float GetVisualMovementSpeed(MovementStatus movementStatus)
         {
@@ -260,15 +260,15 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
 
         void Update()
         {
-            // On the host, Characters are translated via ServerCharacterMovement's FixedUpdate method. To ensure that
-            // the game camera tracks a GameObject moving in the Update loop and therefore eliminate any camera jitter,
-            // this graphics GameObject's position is smoothed over time on the host. Clients do not need to perform any
-            // positional smoothing since NetworkTransform will interpolate position updates on the root GameObject.
+            // 在主机（host）上，角色是通过 ServerCharacterMovement 的 FixedUpdate 方法来移动的。为了确保
+            // 游戏摄像机在追踪一个于 Update 循环中移动的 GameObject 时不出现任何摄像机抖动，
+            // 在主机上会随时间对这个图形（graphics）GameObject 的位置做平滑处理。客户端不需要做任何
+            // 位置平滑，因为 NetworkTransform 会在根 GameObject 上对位置更新进行插值。
             if (IsHost)
             {
-                // Note: a cached position (m_LerpedPosition) and rotation (m_LerpedRotation) are created and used as
-                // the starting point for each interpolation since the root's position and rotation are modified in
-                // FixedUpdate, thus altering this transform (being a child) in the process.
+                // 注意：这里会缓存一个位置（m_LerpedPosition）和旋转（m_LerpedRotation），并把它们
+                // 作为每次插值的起点，因为根对象的位置和旋转是在 FixedUpdate 中修改的，
+                // 这个过程中也会顺带改变这个 transform（它是子对象）。
                 m_LerpedPosition = m_PositionLerper.LerpPosition(m_LerpedPosition,
                     serverCharacter.physicsWrapper.Transform.position);
                 m_LerpedRotation = m_RotationLerper.LerpRotation(m_LerpedRotation,
@@ -278,7 +278,7 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
 
             if (m_ClientVisualsAnimator)
             {
-                // set Animator variables here
+                // 在这里设置 Animator 的变量
                 OurAnimator.SetFloat(m_VisualizationConfiguration.SpeedVariableID, m_CurrentSpeed);
             }
 
@@ -287,9 +287,9 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
 
         void OnAnimEvent(string id)
         {
-            //if you are trying to figure out who calls this method, it's "magic". The Unity Animation Event system takes method names as strings,
-            //and calls a method of the same name on a component on the same GameObject as the Animator. See the "attack1" Animation Clip as one
-            //example of where this is configured.
+            //如果你想知道是谁调用了这个方法，那它属于"魔法"：Unity 的 Animation Event 系统以字符串形式接收方法名，
+            //然后在与 Animator 相同的 GameObject 上，调用同名组件中的同名方法。可以看看 "attack1" 这个 Animation Clip
+            //作为配置示例。
 
             m_ClientActionViz.OnAnimEvent(id);
         }
@@ -302,7 +302,7 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
             {
                 if (OurAnimator.GetCurrentAnimatorStateInfo(i).tagHash != m_VisualizationConfiguration.BaseNodeTagID)
                 {
-                    //we are in an active node, not the default "nothing" node.
+                    //我们处于一个激活的节点中，而不是默认的"空"节点。
                     return true;
                 }
             }

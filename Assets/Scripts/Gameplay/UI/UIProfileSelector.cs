@@ -26,7 +26,7 @@ namespace Unity.BossRoom.Gameplay.UI
         [Inject] IObjectResolver m_Resolver;
         [Inject] ProfileManager m_ProfileManager;
 
-        // Authentication service only accepts profile names of 30 characters or under 
+        // 身份验证服务只接受 30 个字符及以下的档案名
         const int k_AuthenticationMaxProfileLength = 30;
 
         void Awake()
@@ -37,7 +37,7 @@ namespace Unity.BossRoom.Gameplay.UI
         }
 
         /// <summary>
-        /// Added to the InputField component's OnValueChanged callback for the join code text.
+        /// 挂接到 InputField 组件的 OnValueChanged 回调上，用于处理加入码（join code）文本。
         /// </summary>
         public void SanitizeProfileNameInputText()
         {

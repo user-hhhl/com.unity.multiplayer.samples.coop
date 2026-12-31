@@ -8,11 +8,12 @@ using UnityEngine.Pool;
 namespace Unity.BossRoom.Infrastructure
 {
     /// <summary>
-    /// Object Pool for networked objects, used for controlling how objects are spawned by Netcode. Netcode by default
-    /// will allocate new memory when spawning new objects. With this Networked Pool, we're using the ObjectPool to
-    /// reuse objects.
-    /// Boss Room uses this for projectiles. In theory it should use this for imps too, but we wanted to show vanilla spawning vs pooled spawning.
-    /// Hooks to NetworkManager's prefab handler to intercept object spawning and do custom actions.
+    /// 面向联网对象（networked object）的对象池（Object Pool），用于控制 Netcode 生成对象的方式。Netcode 默认
+    /// 在生成新对象时会分配新的内存。借助这个联网对象池（Networked Pool），我们使用 ObjectPool 来重复利用
+    /// 对象。
+    /// Boss Room 用它来处理投射物（projectile）。理论上也能用它来处理小恶魔（imp），但我们想展示
+    /// 原生生成与池化生成之间的区别。
+    /// 它会挂接到 NetworkManager 的 prefab handler 上，以拦截对象的生成并执行自定义操作。
     /// </summary>
     public class NetworkObjectPool : NetworkBehaviour
     {
@@ -39,7 +40,7 @@ namespace Unity.BossRoom.Infrastructure
 
         public override void OnNetworkSpawn()
         {
-            // Registers all objects in PooledPrefabsList to the cache.
+            // 把 PooledPrefabsList 中的所有对象注册到缓存中。
             foreach (var configObject in PooledPrefabsList)
             {
                 RegisterPrefabInternal(configObject.Prefab, configObject.PrewarmCount);
@@ -48,10 +49,10 @@ namespace Unity.BossRoom.Infrastructure
 
         public override void OnNetworkDespawn()
         {
-            // Unregisters all objects in PooledPrefabsList from the cache.
+            // 把 PooledPrefabsList 中的所有对象从缓存中注销。
             foreach (var prefab in m_Prefabs)
             {
-                // Unregister Netcode Spawn handlers
+                // 注销 Netcode 的生成处理器（Spawn handler）
                 NetworkManager.Singleton.PrefabHandler.RemoveHandler(prefab);
                 m_PooledObjects[prefab].Clear();
             }
@@ -72,17 +73,16 @@ namespace Unity.BossRoom.Infrastructure
         }
 
         /// <summary>
-        /// Gets an instance of the given prefab from the pool. The prefab must be registered to the pool.
+        /// 从对象池中获取指定预制体（prefab）的一个实例。该预制体必须已经注册到这个池中。
         /// </summary>
         /// <remarks>
-        /// To spawn a NetworkObject from one of the pools, this must be called on the server, then the instance
-        /// returned from it must be spawned on the server. This method will then also be called on the client by the
-        /// PooledPrefabInstanceHandler when the client receives a spawn message for a prefab that has been registered
-        /// here.
+        /// 要从某个池中生成一个 NetworkObject，必须在服务器上调用本方法，然后把返回的实例
+        /// 在服务器上生成（spawn）。当客户端收到一个已在此处注册的预制体的生成消息时，
+        /// 客户端上也会由 PooledPrefabInstanceHandler 调用本方法。
         /// </remarks>
         /// <param name="prefab"></param>
-        /// <param name="position">The position to spawn the object at.</param>
-        /// <param name="rotation">The rotation to spawn the object with.</param>
+        /// <param name="position">生成对象时所使用的坐标。</param>
+        /// <param name="rotation">生成对象时所使用的旋转。</param>
         /// <returns></returns>
         public NetworkObject GetNetworkObject(GameObject prefab, Vector3 position, Quaternion rotation)
         {
@@ -96,7 +96,7 @@ namespace Unity.BossRoom.Infrastructure
         }
 
         /// <summary>
-        /// Return an object to the pool (reset objects before returning).
+        /// 将对象归还到池中（归还前请先重置对象）。
         /// </summary>
         public void ReturnNetworkObject(NetworkObject networkObject, GameObject prefab)
         {
@@ -104,7 +104,7 @@ namespace Unity.BossRoom.Infrastructure
         }
 
         /// <summary>
-        /// Builds up the cache for a prefab.
+        /// 为某个预制体构建缓存。
         /// </summary>
         void RegisterPrefabInternal(GameObject prefab, int prewarmCount)
         {
@@ -130,10 +130,10 @@ namespace Unity.BossRoom.Infrastructure
 
             m_Prefabs.Add(prefab);
 
-            // Create the pool
+            // 创建对象池
             m_PooledObjects[prefab] = new ObjectPool<NetworkObject>(CreateFunc, ActionOnGet, ActionOnRelease, ActionOnDestroy, defaultCapacity: prewarmCount);
 
-            // Populate the pool
+            // 填充对象池
             var prewarmNetworkObjects = new List<NetworkObject>();
             for (var i = 0; i < prewarmCount; i++)
             {
@@ -144,7 +144,7 @@ namespace Unity.BossRoom.Infrastructure
                 m_PooledObjects[prefab].Release(networkObject);
             }
 
-            // Register Netcode Spawn handlers
+            // 注册 Netcode 的生成处理器（Spawn handler）
             NetworkManager.Singleton.PrefabHandler.AddHandler(prefab, new PooledPrefabInstanceHandler(prefab, this));
         }
     }

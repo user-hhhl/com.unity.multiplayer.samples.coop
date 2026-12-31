@@ -12,8 +12,8 @@ using Action = Unity.BossRoom.Gameplay.Actions.Action;
 namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
 {
     /// <summary>
-    /// Contains all NetworkVariables, RPCs and server-side logic of a character.
-    /// This class was separated in two to keep client and server context self contained. This way you don't have to continuously ask yourself if code is running client or server side.
+    /// 包含一个角色的所有 NetworkVariables、RPC 以及服务器端逻辑。
+    /// 该类被拆分为两个类，以使客户端与服务端的上下文各自保持自包含。这样你就不必反复问自己某段代码是在客户端还是服务器端运行的。
     /// </summary>
     [RequireComponent(typeof(NetworkHealthState),
         typeof(NetworkLifeState),
@@ -44,25 +44,25 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
             set => m_CharacterClass = value;
         }
 
-        /// Indicates how the character's movement should be depicted.
+        /// 指示该角色的移动应当如何呈现。
         public NetworkVariable<MovementStatus> MovementStatus { get; } = new NetworkVariable<MovementStatus>();
 
         public NetworkVariable<ulong> HeldNetworkObject { get; } = new NetworkVariable<ulong>();
 
         /// <summary>
-        /// Indicates whether this character is in "stealth mode" (invisible to monsters and other players).
+        /// 指示该角色是否处于“潜行模式”（对怪物和其他玩家不可见）。
         /// </summary>
         public NetworkVariable<bool> IsStealthy { get; } = new NetworkVariable<bool>();
 
         public NetworkHealthState NetHealthState { get; private set; }
 
         /// <summary>
-        /// The active target of this character.
+        /// 该角色当前激活的目标。
         /// </summary>
         public NetworkVariable<ulong> TargetId { get; } = new NetworkVariable<ulong>();
 
         /// <summary>
-        /// Current HP. This value is populated at startup time from CharacterClass data.
+        /// 当前生命值（HP）。该值在启动时由 CharacterClass 数据填充。
         /// </summary>
         public int HitPoints
         {
@@ -73,7 +73,7 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
         public NetworkLifeState NetLifeState { get; private set; }
 
         /// <summary>
-        /// Current LifeState. Only Players should enter the FAINTED state.
+        /// 当前的生命状态（LifeState）。只有玩家才应进入 FAINTED（昏迷）状态。
         /// </summary>
         public LifeState LifeState
         {
@@ -82,27 +82,27 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
         }
 
         /// <summary>
-        /// Returns true if this Character is an NPC.
+        /// 如果该角色是 NPC，则返回 true。
         /// </summary>
         public bool IsNpc => CharacterClass.IsNpc;
 
         public bool IsValidTarget => LifeState != LifeState.Dead;
 
         /// <summary>
-        /// Returns true if the Character is currently in a state where it can play actions, false otherwise.
+        /// 如果该角色当前处于可以执行动作的状态则返回 true，否则返回 false。
         /// </summary>
         public bool CanPerformActions => LifeState == LifeState.Alive;
 
         /// <summary>
-        /// Character Type. This value is populated during character selection.
+        /// 角色类型。该值在角色选择时被填充。
         /// </summary>
         public CharacterTypeEnum CharacterType => CharacterClass.CharacterType;
 
         private ServerActionPlayer m_ServerActionPlayer;
 
         /// <summary>
-        /// The Character's ActionPlayer. This is mainly exposed for use by other Actions. In particular, users are discouraged from
-        /// calling 'PlayAction' directly on this, as the ServerCharacter has certain game-level checks it performs in its own wrapper.
+        /// 该角色的 ActionPlayer。它主要暴露出来供其他 Action 使用。特别地，不建议使用方直接在上面调用 'PlayAction'，
+        /// 因为 ServerCharacter 在其自己的包装方法中会执行某些游戏层面的检查。
         /// </summary>
         public ServerActionPlayer ActionPlayer => m_ServerActionPlayer;
 
@@ -184,15 +184,15 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
 
 
         /// <summary>
-        /// RPC to send inputs for this character from a client to a server.
+        /// 用于把该角色的输入从客户端发送到服务器的 RPC。
         /// </summary>
-        /// <param name="movementTarget">The position which this character should move towards.</param>
+        /// <param name="movementTarget">该角色应朝其移动的目标位置。</param>
         [Rpc(SendTo.Server)]
         public void ServerSendCharacterInputRpc(Vector3 movementTarget)
         {
             if (LifeState == LifeState.Alive && !m_Movement.IsPerformingForcedMovement())
             {
-                // if we're currently playing an interruptible action, interrupt it!
+                // 如果当前正在播放一个可中断的动作，则中断它！
                 if (m_ServerActionPlayer.GetActiveActionInfo(out ActionRequestData data))
                 {
                     if (GameDataSource.Instance.GetActionPrototypeByID(data.ActionID).Config.ActionInterruptible)
@@ -201,34 +201,34 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
                     }
                 }
 
-                m_ServerActionPlayer.CancelRunningActionsByLogic(ActionLogic.Target, true); //clear target on move.
+                m_ServerActionPlayer.CancelRunningActionsByLogic(ActionLogic.Target, true); //移动时清除目标。
                 m_Movement.SetMovementTarget(movementTarget);
             }
         }
 
-        // ACTION SYSTEM
+        // 动作系统（ACTION SYSTEM）
 
         /// <summary>
-        /// Client->Server RPC that sends a request to play an action.
+        /// 客户端到服务器的 RPC，用于发送播放某个动作的请求。
         /// </summary>
-        /// <param name="data">Data about which action to play and its associated details. </param>
+        /// <param name="data">关于要播放哪个动作及其相关细节的数据。</param>
         [Rpc(SendTo.Server)]
         public void ServerPlayActionRpc(ActionRequestData data)
         {
             ActionRequestData data1 = data;
             if (!GameDataSource.Instance.GetActionPrototypeByID(data1.ActionID).Config.IsFriendly)
             {
-                // notify running actions that we're using a new attack. (e.g. so Stealth can cancel itself)
+                // 通知正在运行的动作：我们正在使用一次新的攻击。（例如让潜行（Stealth）可以取消自身）
                 ActionPlayer.OnGameplayActivity(Action.GameplayActivity.UsingAttackAction);
             }
 
             PlayAction(ref data1);
         }
 
-        // UTILITY AND SPECIAL-PURPOSE RPCs
+        // 工具性与特殊用途的 RPC
 
         /// <summary>
-        /// Called on server when the character's client decides they have stopped "charging up" an attack.
+        /// 当该角色的客户端认定自己已停止为攻击“蓄力”时，在服务器上调用。
         /// </summary>
         [Rpc(SendTo.Server)]
         public void ServerStopChargingUpRpc()
@@ -255,11 +255,11 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
         }
 
         /// <summary>
-        /// Play a sequence of actions!
+        /// 播放一串动作！
         /// </summary>
         public void PlayAction(ref ActionRequestData action)
         {
-            //the character needs to be alive in order to be able to play actions
+            //角色必须处于存活状态才能执行动作
             if (LifeState == LifeState.Alive && !m_Movement.IsPerformingForcedMovement())
             {
                 if (action.CancelMovement)
@@ -291,13 +291,13 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
         }
 
         /// <summary>
-        /// Receive an HP change from somewhere. Could be healing or damage.
+        /// 从某处受到一次 HP 变化。可能是治疗，也可能是伤害。
         /// </summary>
-        /// <param name="inflicter">Person dishing out this damage/healing. Can be null. </param>
-        /// <param name="HP">The HP to receive. Positive value is healing. Negative is damage.  </param>
+        /// <param name="inflicter">施加这次伤害/治疗的人。可以为 null。</param>
+        /// <param name="HP">要接收的 HP 值。正值为治疗，负值为伤害。</param>
         void ReceiveHP(ServerCharacter inflicter, int HP)
         {
-            //to our own effects, and modify the damage or healing as appropriate. But in this game, we just take it straight.
+            //针对我们自身的效果进行结算，并相应地调整伤害或治疗量。但在本游戏中，我们直接照单全收。
             if (HP > 0)
             {
                 m_ServerActionPlayer.OnGameplayActivity(Action.GameplayActivity.Healed);
@@ -307,7 +307,7 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
             else
             {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-                // Don't apply damage if god mode is on
+                // 如果开启了上帝模式，则不施加伤害
                 if (NetLifeState.IsGodMode.Value)
                 {
                     return;
@@ -325,12 +325,12 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
 
             if (m_AIBrain != null)
             {
-                //let the brain know about the modified amount of damage we received.
+                //让大脑（AIBrain）知道我们实际受到的、经过调整的伤害量。
                 m_AIBrain.ReceiveHP(inflicter, HP);
             }
 
-            //we can't currently heal a dead character back to Alive state.
-            //that's handled by a separate function.
+            //我们目前无法把已死亡的角色治疗回 Alive 状态。
+            //那是由另一个单独的函数处理的。
             if (HitPoints <= 0)
             {
                 if (IsNpc)
@@ -352,8 +352,7 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
         }
 
         /// <summary>
-        /// Determines a gameplay variable for this character. The value is determined
-        /// by the character's active Actions.
+        /// 为角色计算某个游戏性变量的取值。该值由该角色当前激活的动作（Action）决定。
         /// </summary>
         /// <param name="buffType"></param>
         /// <returns></returns>
@@ -363,10 +362,10 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
         }
 
         /// <summary>
-        /// Receive a Life State change that brings Fainted characters back to Alive state.
+        /// 接收一次生命状态变化，把处于 Fainted 状态的角色恢复为 Alive 状态。
         /// </summary>
-        /// <param name="inflicter">Person reviving the character.</param>
-        /// <param name="HP">The HP to set to a newly revived character.</param>
+        /// <param name="inflicter">复活该角色的人。</param>
+        /// <param name="HP">给刚被复活的角色设定的 HP。</param>
         public void Revive(ServerCharacter inflicter, int HP)
         {
             if (LifeState == LifeState.Fainted)
@@ -394,7 +393,7 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
         }
 
         /// <summary>
-        /// This character's AIBrain. Will be null if this is not an NPC.
+        /// 该角色的 AIBrain。如果它不是 NPC，则为 null。
         /// </summary>
         public AIBrain AIBrain { get { return m_AIBrain; } }
 

@@ -5,17 +5,17 @@ using UnityEngine;
 namespace Unity.BossRoom.Gameplay.GameplayObjects
 {
     /// <summary>
-    /// MonoBehaviour containing only one NetworkVariableInt which represents this object's health.
+    /// 只包含一个 NetworkVariableInt 的 MonoBehaviour，它表示该对象的生命值。
     /// </summary>
     public class NetworkHealthState : NetworkBehaviour
     {
         [HideInInspector]
         public NetworkVariable<int> HitPoints = new NetworkVariable<int>();
 
-        // public subscribable event to be invoked when HP has been fully depleted
+        // 可公开订阅的事件，在生命值被完全耗尽时触发
         public event Action HitPointsDepleted;
 
-        // public subscribable event to be invoked when HP has been replenished
+        // 可公开订阅的事件，在生命值被恢复时触发
         public event Action HitPointsReplenished;
 
         void OnEnable()
@@ -32,12 +32,12 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects
         {
             if (previousValue > 0 && newValue <= 0)
             {
-                // newly reached 0 HP
+                // 刚刚降到 0 生命值
                 HitPointsDepleted?.Invoke();
             }
             else if (previousValue <= 0 && newValue > 0)
             {
-                // newly revived
+                // 刚刚复活
                 HitPointsReplenished?.Invoke();
             }
         }

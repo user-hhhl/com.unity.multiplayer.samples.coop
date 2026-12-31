@@ -7,9 +7,9 @@ namespace Unity.Multiplayer.Samples.Utilities
     public class SceneLoaderWrapper : NetworkBehaviour
     {
         /// <summary>
-        /// Manages a loading screen by wrapping around scene management APIs. It loads scene using the SceneManager,
-        /// or, on listening servers for which scene management is enabled, using the NetworkSceneManager and handles
-        /// the starting and stopping of the loading screen.
+        /// 通过封装场景管理 API 来管理加载界面（loading screen）。它使用 SceneManager 加载场景，
+        /// 或者在启用了场景管理（scene management）的监听服务器（listening server）上
+        /// 使用 NetworkSceneManager 加载场景，并负责加载界面的启动与停止。
         /// </summary>
 
         [SerializeField]
@@ -48,7 +48,7 @@ namespace Unity.Multiplayer.Samples.Utilities
 
         void OnNetworkingSessionStarted()
         {
-            // This prevents this to be called twice on a host, which receives both OnServerStarted and OnClientStarted callbacks
+            // 这样可以避免在主机（host）上被调用两次——主机同时会收到 OnServerStarted 和 OnClientStarted 回调
             if (!m_IsInitialized)
             {
                 if (IsNetworkSceneManagementEnabled)
@@ -87,13 +87,13 @@ namespace Unity.Multiplayer.Samples.Utilities
         }
 
         /// <summary>
-        /// Loads a scene asynchronously using the specified loadSceneMode, with NetworkSceneManager if on a listening
-        /// server with SceneManagement enabled, or SceneManager otherwise. If a scene is loaded via SceneManager, this
-        /// method also triggers the start of the loading screen.
+        /// 使用指定的 loadSceneMode 异步加载场景：若当前是启用了 SceneManagement 的监听服务器，
+        /// 则使用 NetworkSceneManager，否则使用 SceneManager。如果场景是通过 SceneManager 加载的，
+        /// 该方法还会触发加载界面的启动。
         /// </summary>
-        /// <param name="sceneName">Name or path of the Scene to load.</param>
-        /// <param name="useNetworkSceneManager">If true, uses NetworkSceneManager, else uses SceneManager</param>
-        /// <param name="loadSceneMode">If LoadSceneMode.Single then all current Scenes will be unloaded before loading.</param>
+        /// <param name="sceneName">要加载的场景的名称或路径。</param>
+        /// <param name="useNetworkSceneManager">如果为 true，则使用 NetworkSceneManager，否则使用 SceneManager</param>
+        /// <param name="loadSceneMode">如果为 LoadSceneMode.Single，则在加载前会卸载当前的所有场景。</param>
         public virtual void LoadScene(string sceneName, bool useNetworkSceneManager, LoadSceneMode loadSceneMode = LoadSceneMode.Single)
         {
             if (useNetworkSceneManager)
@@ -102,14 +102,14 @@ namespace Unity.Multiplayer.Samples.Utilities
                 {
                     if (NetworkManager.IsServer)
                     {
-                        // If is active server and NetworkManager uses scene management, load scene using NetworkManager's SceneManager
+                        // 如果当前是处于激活状态的服务器，且 NetworkManager 使用了场景管理，则用 NetworkManager 的 SceneManager 加载场景
                         NetworkManager.SceneManager.LoadScene(sceneName, loadSceneMode);
                     }
                 }
             }
             else
             {
-                // Load using SceneManager
+                // 使用 SceneManager 加载
                 var loadOperation = SceneManager.LoadSceneAsync(sceneName, loadSceneMode);
                 if (loadSceneMode == LoadSceneMode.Single)
                 {
@@ -131,11 +131,11 @@ namespace Unity.Multiplayer.Samples.Utilities
         {
             switch (sceneEvent.SceneEventType)
             {
-                case SceneEventType.Load: // Server told client to load a scene
-                    // Only executes on client or host
+                case SceneEventType.Load: // 服务器通知客户端加载某个场景
+                    // 只在客户端或主机上执行
                     if (NetworkManager.IsClient)
                     {
-                        // Only start a new loading screen if scene loaded in Single mode, else simply update
+                        // 只有在 Single 模式下加载场景时才启动新的加载界面，否则只是更新
                         if (sceneEvent.LoadSceneMode == LoadSceneMode.Single)
                         {
                             m_ClientLoadingScreen.StartLoadingScreen(sceneEvent.SceneName);
@@ -148,38 +148,37 @@ namespace Unity.Multiplayer.Samples.Utilities
                         }
                     }
                     break;
-                case SceneEventType.LoadEventCompleted: // Server told client that all clients finished loading a scene
-                    // Only executes on client or host
+                case SceneEventType.LoadEventCompleted: // 服务器通知客户端：所有客户端都已完成某个场景的加载
+                    // 只在客户端或主机上执行
                     if (NetworkManager.IsClient)
                     {
                         m_ClientLoadingScreen.StopLoadingScreen();
                     }
                     break;
-                case SceneEventType.Synchronize: // Server told client to start synchronizing scenes
+                case SceneEventType.Synchronize: // 服务器通知客户端开始同步场景
                 {
-                    // Only executes on client that is not the host
+                    // 只在非主机（host）的客户端上执行
                     if (NetworkManager.IsClient && !NetworkManager.IsHost)
                     {
                         if (NetworkManager.SceneManager.ClientSynchronizationMode == LoadSceneMode.Single)
                         {
-                            // If using the Single ClientSynchronizationMode, unload all currently loaded additive
-                            // scenes. In this case, we want the client to only keep the same scenes loaded as the
-                            // server. Netcode For GameObjects will automatically handle loading all the scenes that the
-                            // server has loaded to the client during the synchronization process. If the server's main
-                            // scene is different to the client's, it will start by loading that scene in single mode,
-                            // unloading every additively loaded scene in the process. However, if the server's main
-                            // scene is the same as the client's, it will not automatically unload additive scenes, so
-                            // we do it manually here.
+                            // 如果使用 Single 的 ClientSynchronizationMode，则卸载当前已加载的所有附加（additive）
+                            // 场景。在这种情况下，我们希望客户端只保留与服务器相同的场景。Netcode For GameObjects 在同步
+                            // 过程中会自动把服务器已加载的所有场景加载到客户端。如果服务器的主场景与客户端的
+                            // 主场景不同，它会先以 Single 模式加载该场景，并在此过程中卸载所有以附加方式加载的场景。
+                            // 然而，如果服务器的主场景与客户端的主场景相同，它就不会自动卸载附加场景，所以
+                            // 我们在这里手动卸载。
                             UnloadAdditiveScenes();
                         }
                     }
                     break;
                 }
-                case SceneEventType.SynchronizeComplete: // Client told server that they finished synchronizing
-                    // Only executes on server
+                case SceneEventType.SynchronizeComplete: // 客户端通知服务器：它们已完成同步
+                    // 只在服务器上执行
                     if (NetworkManager.IsServer)
                     {
-                        // Send client RPC to make sure the client stops the loading screen after the server handles what it needs to after the client finished synchronizing, for example character spawning done server side should still be hidden by loading screen.
+                        // 发送客户端 RPC，确保客户端在服务器处理完"客户端完成同步后需要做的事情"之后才停止加载界面；
+                        // 例如服务器端完成的角色生成仍然应该被加载界面遮挡。
                         ClientStopLoadingScreenRpc(RpcTarget.Group(new[] { sceneEvent.ClientId }, RpcTargetUse.Temp));
                     }
                     break;

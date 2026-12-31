@@ -10,8 +10,8 @@ using VContainer;
 namespace Unity.BossRoom.ConnectionManagement
 {
     /// <summary>
-    /// Connection state corresponding to a listening host. Handles incoming client connections. When shutting down or
-    /// being timed out, transitions to the Offline state.
+    /// 对应“监听型主机（listening host）”的连接状态。负责处理连进来的客户端。
+    /// 当主动关闭或超时时，转换到 Offline 状态。
     /// </summary>
     class HostingState : OnlineState
     {
@@ -20,13 +20,12 @@ namespace Unity.BossRoom.ConnectionManagement
         [Inject]
         IPublisher<ConnectionEventMessage> m_ConnectionEventPublisher;
 
-        // used in ApprovalCheck. This is intended as a bit of light protection against DOS attacks that rely on sending silly big buffers of garbage.
+        // 用于 ApprovalCheck。这是一层轻量防护，用来抵御那些发送超大垃圾缓冲区来实施 DOS 攻击的行为。
         const int k_MaxConnectPayload = 1024;
 
         public override void Enter()
         {
-            //The "BossRoom" server always advances to CharSelect immediately on start. Different games
-            //may do this differently.
+            // BossRoom 的服务器一启动就立刻进入 CharSelect（角色选择）场景。其他游戏可能有不同做法。
             SceneLoaderWrapper.Instance.LoadScene("CharSelect", useNetworkSceneManager: true);
 
             if (m_LobbyServiceFacade.CurrentUnityLobby != null)
@@ -49,7 +48,7 @@ namespace Unity.BossRoom.ConnectionManagement
             }
             else
             {
-                // This should not happen since player data is assigned during connection approval
+                // 这不应该发生，因为玩家数据在连接审批（connection approval）时就已经分配好了
                 Debug.LogError($"No player data associated with client {clientId}");
                 var reason = JsonUtility.ToJson(ConnectStatus.GenericDisconnect);
                 m_ConnectionManager.NetworkManager.DisconnectClient(clientId, reason);
@@ -95,27 +94,26 @@ namespace Unity.BossRoom.ConnectionManagement
         }
 
         /// <summary>
-        /// This logic plugs into the "ConnectionApprovalResponse" exposed by Netcode.NetworkManager. It is run every time a client connects to us.
-        /// The complementary logic that runs when the client starts its connection can be found in ClientConnectingState.
+        /// 这段逻辑接入 Netcode.NetworkManager 暴露的 "ConnectionApprovalResponse"。每当有客户端连到我们这里时都会运行。
+        /// 与它配套的、客户端发起连接时运行的逻辑可以在 ClientConnectingState 里找到。
         /// </summary>
         /// <remarks>
-        /// Multiple things can be done here, some asynchronously. For example, it could authenticate your user against an auth service like UGS' auth service. It can
-        /// also send custom messages to connecting users before they receive their connection result (this is useful to set status messages client side
-        /// when connection is refused, for example).
-        /// Note on authentication: It's usually harder to justify having authentication in a client hosted game's connection approval. Since the host can't be trusted,
-        /// clients shouldn't send it private authentication tokens you'd usually send to a dedicated server.
+        /// 这里可以做好几件事，其中一些可以是异步的。例如，可以把用户拿到像 UGS 的认证服务那样的认证服务去验证。
+        /// 也可以在连接中的用户收到连接结果之前，向他们发送自定义消息（比如：当连接被拒绝时，用来在客户端设置状态提示消息）。
+        /// 关于认证的说明：在一个由客户端当主机的游戏里，通常更难为连接审批中的认证找到合理理由。因为主机不可信，
+        /// 客户端不应该把通常发给专用服务器（dedicated server）的私有认证令牌发给它。
         /// </remarks>
-        /// <param name="request"> The initial request contains, among other things, binary data passed into StartClient. In our case, this is the client's GUID,
-        /// which is a unique identifier for their install of the game that persists across app restarts.
-        ///  <param name="response"> Our response to the approval process. In case of connection refusal with custom return message, we delay using the Pending field.
+        /// <param name="request"> 初始请求里包含（除其他内容外）传入 StartClient 的二进制数据。在我们的例子里，
+        /// 这是客户端的 GUID，即该客户端游戏安装的唯一标识，在应用重启后依然保持不变。
+        ///  <param name="response"> 我们对审批流程的回应。如果用自定义返回消息来拒绝连接，我们会借助 Pending 字段来延迟。
         public override void ApprovalCheck(NetworkManager.ConnectionApprovalRequest request, NetworkManager.ConnectionApprovalResponse response)
         {
             var connectionData = request.Payload;
             var clientId = request.ClientNetworkId;
             if (connectionData.Length > k_MaxConnectPayload)
             {
-                // If connectionData too high, deny immediately to avoid wasting time on the server. This is intended as
-                // a bit of light protection against DOS attacks that rely on sending silly big buffers of garbage.
+                // 如果 connectionData 太大，立即拒绝，避免在服务器上浪费时间。这是一层轻量防护，
+                // 用来抵御那些发送超大垃圾缓冲区来实施 DOS 攻击的行为。
                 response.Approved = false;
                 return;
             }
@@ -129,7 +127,7 @@ namespace Unity.BossRoom.ConnectionManagement
                 SessionManager<SessionPlayerData>.Instance.SetupConnectingPlayerSessionData(clientId, connectionPayload.playerId,
                     new SessionPlayerData(clientId, connectionPayload.playerName, new NetworkGuid(), 0, true));
 
-                // connection approval will create a player object for you
+                // 连接审批通过后会为你创建一个玩家对象
                 response.Approved = true;
                 response.CreatePlayerObject = true;
                 response.Position = Vector3.zero;
